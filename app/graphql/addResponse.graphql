@@ -1,0 +1,18 @@
+mutation AddResponse($inquiryId: ID!, $input: AddResponseInput!) {
+  addResponse(inquiryId: $inquiryId, input: $input) {
+    inquiry {
+      id
+      status
+      priority
+      assignee {
+        id
+        name
+      }
+      nextActionDate
+    }
+    fieldErrors {
+      field
+      message
+    }
+  }
+}

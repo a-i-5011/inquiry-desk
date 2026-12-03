@@ -1,0 +1,376 @@
+import type { GraphQLResolveInfo } from 'graphql';
+import type { InquiryRecord, ResponseRecord, StaffRecord } from '../../utils/records';
+import type { GraphQLContext } from '../context';
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
+export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
+/** All built-in and custom scalars, mapped to their actual values */
+export type Scalars = {
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+};
+
+export type AddResponseInput = {
+  assigneeId?: InputMaybe<Scalars['ID']['input']>;
+  content: Scalars['String']['input'];
+  /** YYYY-MM-DD */
+  nextActionDate?: InputMaybe<Scalars['String']['input']>;
+  priority: Priority;
+  status: InquiryStatus;
+};
+
+export type AddResponsePayload = {
+  __typename?: 'AddResponsePayload';
+  fieldErrors: Array<FieldError>;
+  /** 成功したときの更新後の問い合わせ。入力エラーのときは null */
+  inquiry?: Maybe<Inquiry>;
+};
+
+/** 受付経路（Web フォーム・メール・電話） */
+export type Channel =
+  | 'EMAIL'
+  | 'PHONE'
+  | 'WEB';
+
+/** 問い合わせをした顧客。すべて架空 */
+export type Customer = {
+  __typename?: 'Customer';
+  company?: Maybe<Scalars['String']['output']>;
+  email?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  phone?: Maybe<Scalars['String']['output']>;
+};
+
+/** 対応で変えた項目。値は生の値（enum の値・スタッフ ID・YYYY-MM-DD）で、表示の言葉は画面で付ける */
+export type FieldChange = {
+  __typename?: 'FieldChange';
+  after?: Maybe<Scalars['String']['output']>;
+  before?: Maybe<Scalars['String']['output']>;
+  /** status / priority / assigneeId / nextActionDate のどれか */
+  field: Scalars['String']['output'];
+};
+
+export type FieldError = {
+  __typename?: 'FieldError';
+  /** status / priority / assigneeId / content / nextActionDate / inquiryId のどれか */
+  field: Scalars['String']['output'];
+  message: Scalars['String']['output'];
+};
+
+export type Inquiry = {
+  __typename?: 'Inquiry';
+  assignee?: Maybe<Staff>;
+  body: Scalars['String']['output'];
+  category: InquiryCategory;
+  channel: Channel;
+  customer: Customer;
+  id: Scalars['ID']['output'];
+  /** YYYY-MM-DD */
+  nextActionDate?: Maybe<Scalars['String']['output']>;
+  priority: Priority;
+  /** ISO 8601 */
+  receivedAt: Scalars['String']['output'];
+  /** 新しい順 */
+  responses: Array<Response>;
+  status: InquiryStatus;
+  subject: Scalars['String']['output'];
+};
+
+/** 種別（製品について・料金と契約・不具合・その他） */
+export type InquiryCategory =
+  | 'BILLING'
+  | 'BUG'
+  | 'OTHER'
+  | 'PRODUCT';
+
+export type InquiryFilter = {
+  assigneeId?: InputMaybe<Scalars['ID']['input']>;
+  category?: InputMaybe<InquiryCategory>;
+  /** 件名・本文・顧客名・会社名の部分一致。前後の空白を除き、100文字を超えた分は切り捨てる */
+  keyword?: InputMaybe<Scalars['String']['input']>;
+  /** 空または未指定なら絞り込まない */
+  statuses?: InputMaybe<Array<InquiryStatus>>;
+  /** true で担当者が未設定のものだけ。assigneeId と同時には指定できない */
+  unassigned?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type InquiryPage = {
+  __typename?: 'InquiryPage';
+  items: Array<Inquiry>;
+  /** 範囲内に直したあとのページ */
+  page: Scalars['Int']['output'];
+  /** 20 か 50。ほかの値は 20 に直す */
+  perPage: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+};
+
+/** 一覧の並び替え */
+export type InquirySort =
+  /** 優先度の高い順。同じ優先度の中は受付日の新しい順 */
+  | 'PRIORITY_DESC'
+  | 'RECEIVED_AT_ASC'
+  | 'RECEIVED_AT_DESC';
+
+/** 対応状況（未対応・対応中・回答待ち・完了） */
+export type InquiryStatus =
+  | 'IN_PROGRESS'
+  | 'NEW'
+  | 'RESOLVED'
+  | 'WAITING';
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  /** 対応を追加し、問い合わせの状況・優先度・担当者・次の対応日を更新する。入力チェックのエラーは fieldErrors で返す */
+  addResponse: AddResponsePayload;
+};
+
+
+export type MutationAddResponseArgs = {
+  input: AddResponseInput;
+  inquiryId: Scalars['ID']['input'];
+};
+
+/** 優先度 */
+export type Priority =
+  | 'HIGH'
+  | 'LOW'
+  | 'MEDIUM';
+
+export type Query = {
+  __typename?: 'Query';
+  inquiries: InquiryPage;
+  /** 無ければ null */
+  inquiry?: Maybe<Inquiry>;
+  staffMembers: Array<Staff>;
+};
+
+
+export type QueryInquiriesArgs = {
+  filter?: InputMaybe<InquiryFilter>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<InquirySort>;
+};
+
+
+export type QueryInquiryArgs = {
+  id: Scalars['ID']['input'];
+};
+
+export type Response = {
+  __typename?: 'Response';
+  changes: Array<FieldChange>;
+  content: Scalars['String']['output'];
+  /** ISO 8601 */
+  createdAt: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  staff: Staff;
+};
+
+export type Staff = {
+  __typename?: 'Staff';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
+
+
+export type ResolverTypeWrapper<T> = Promise<T> | T;
+
+
+export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
+  resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
+};
+export type Resolver<TResult, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
+
+export type ResolverFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => Promise<TResult> | TResult;
+
+export type SubscriptionSubscribeFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => AsyncIterable<TResult> | Promise<AsyncIterable<TResult>>;
+
+export type SubscriptionResolveFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => TResult | Promise<TResult>;
+
+export interface SubscriptionSubscriberObject<TResult, TKey extends string, TParent, TContext, TArgs> {
+  subscribe: SubscriptionSubscribeFn<{ [key in TKey]: TResult }, TParent, TContext, TArgs>;
+  resolve?: SubscriptionResolveFn<TResult, { [key in TKey]: TResult }, TContext, TArgs>;
+}
+
+export interface SubscriptionResolverObject<TResult, TParent, TContext, TArgs> {
+  subscribe: SubscriptionSubscribeFn<any, TParent, TContext, TArgs>;
+  resolve: SubscriptionResolveFn<TResult, any, TContext, TArgs>;
+}
+
+export type SubscriptionObject<TResult, TKey extends string, TParent, TContext, TArgs> =
+  | SubscriptionSubscriberObject<TResult, TKey, TParent, TContext, TArgs>
+  | SubscriptionResolverObject<TResult, TParent, TContext, TArgs>;
+
+export type SubscriptionResolver<TResult, TKey extends string, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> =
+  | ((...args: any[]) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
+  | SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>;
+
+export type TypeResolveFn<TTypes, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>> = (
+  parent: TParent,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => Maybe<TTypes> | Promise<Maybe<TTypes>>;
+
+export type IsTypeOfResolverFn<T = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
+
+export type NextResolverFn<T> = () => Promise<T>;
+
+export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> = (
+  next: NextResolverFn<TResult>,
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => TResult | Promise<TResult>;
+
+
+
+
+
+/** Mapping between all available schema types and the resolvers types */
+export type ResolversTypes = {
+  AddResponseInput: AddResponseInput;
+  AddResponsePayload: ResolverTypeWrapper<Omit<AddResponsePayload, 'inquiry'> & { inquiry?: Maybe<ResolversTypes['Inquiry']> }>;
+  Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Channel: Channel;
+  Customer: ResolverTypeWrapper<Customer>;
+  FieldChange: ResolverTypeWrapper<FieldChange>;
+  FieldError: ResolverTypeWrapper<FieldError>;
+  ID: ResolverTypeWrapper<Scalars['ID']['output']>;
+  Inquiry: ResolverTypeWrapper<InquiryRecord>;
+  InquiryCategory: InquiryCategory;
+  InquiryFilter: InquiryFilter;
+  InquiryPage: ResolverTypeWrapper<Omit<InquiryPage, 'items'> & { items: Array<ResolversTypes['Inquiry']> }>;
+  InquirySort: InquirySort;
+  InquiryStatus: InquiryStatus;
+  Int: ResolverTypeWrapper<Scalars['Int']['output']>;
+  Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Priority: Priority;
+  Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Response: ResolverTypeWrapper<ResponseRecord>;
+  Staff: ResolverTypeWrapper<StaffRecord>;
+  String: ResolverTypeWrapper<Scalars['String']['output']>;
+};
+
+/** Mapping between all available schema types and the resolvers parents */
+export type ResolversParentTypes = {
+  AddResponseInput: AddResponseInput;
+  AddResponsePayload: Omit<AddResponsePayload, 'inquiry'> & { inquiry?: Maybe<ResolversParentTypes['Inquiry']> };
+  Boolean: Scalars['Boolean']['output'];
+  Customer: Customer;
+  FieldChange: FieldChange;
+  FieldError: FieldError;
+  ID: Scalars['ID']['output'];
+  Inquiry: InquiryRecord;
+  InquiryFilter: InquiryFilter;
+  InquiryPage: Omit<InquiryPage, 'items'> & { items: Array<ResolversParentTypes['Inquiry']> };
+  Int: Scalars['Int']['output'];
+  Mutation: Record<PropertyKey, never>;
+  Query: Record<PropertyKey, never>;
+  Response: ResponseRecord;
+  Staff: StaffRecord;
+  String: Scalars['String']['output'];
+};
+
+export type AddResponsePayloadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AddResponsePayload'] = ResolversParentTypes['AddResponsePayload']> = {
+  fieldErrors?: Resolver<Array<ResolversTypes['FieldError']>, ParentType, ContextType>;
+  inquiry?: Resolver<Maybe<ResolversTypes['Inquiry']>, ParentType, ContextType>;
+};
+
+export type CustomerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Customer'] = ResolversParentTypes['Customer']> = {
+  company?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phone?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type FieldChangeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FieldChange'] = ResolversParentTypes['FieldChange']> = {
+  after?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  before?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  field?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type FieldErrorResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FieldError'] = ResolversParentTypes['FieldError']> = {
+  field?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type InquiryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Inquiry'] = ResolversParentTypes['Inquiry']> = {
+  assignee?: Resolver<Maybe<ResolversTypes['Staff']>, ParentType, ContextType>;
+  body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  category?: Resolver<ResolversTypes['InquiryCategory'], ParentType, ContextType>;
+  channel?: Resolver<ResolversTypes['Channel'], ParentType, ContextType>;
+  customer?: Resolver<ResolversTypes['Customer'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  nextActionDate?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  priority?: Resolver<ResolversTypes['Priority'], ParentType, ContextType>;
+  receivedAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  responses?: Resolver<Array<ResolversTypes['Response']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['InquiryStatus'], ParentType, ContextType>;
+  subject?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type InquiryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['InquiryPage'] = ResolversParentTypes['InquiryPage']> = {
+  items?: Resolver<Array<ResolversTypes['Inquiry']>, ParentType, ContextType>;
+  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  perPage?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  addResponse?: Resolver<ResolversTypes['AddResponsePayload'], ParentType, ContextType, RequireFields<MutationAddResponseArgs, 'input' | 'inquiryId'>>;
+};
+
+export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
+  inquiries?: Resolver<ResolversTypes['InquiryPage'], ParentType, ContextType, RequireFields<QueryInquiriesArgs, 'page' | 'perPage' | 'sort'>>;
+  inquiry?: Resolver<Maybe<ResolversTypes['Inquiry']>, ParentType, ContextType, RequireFields<QueryInquiryArgs, 'id'>>;
+  staffMembers?: Resolver<Array<ResolversTypes['Staff']>, ParentType, ContextType>;
+};
+
+export type ResponseResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Response'] = ResolversParentTypes['Response']> = {
+  changes?: Resolver<Array<ResolversTypes['FieldChange']>, ParentType, ContextType>;
+  content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  staff?: Resolver<ResolversTypes['Staff'], ParentType, ContextType>;
+};
+
+export type StaffResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Staff'] = ResolversParentTypes['Staff']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type Resolvers<ContextType = GraphQLContext> = {
+  AddResponsePayload?: AddResponsePayloadResolvers<ContextType>;
+  Customer?: CustomerResolvers<ContextType>;
+  FieldChange?: FieldChangeResolvers<ContextType>;
+  FieldError?: FieldErrorResolvers<ContextType>;
+  Inquiry?: InquiryResolvers<ContextType>;
+  InquiryPage?: InquiryPageResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
+  Query?: QueryResolvers<ContextType>;
+  Response?: ResponseResolvers<ContextType>;
+  Staff?: StaffResolvers<ContextType>;
+};
+

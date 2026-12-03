@@ -1,0 +1,19 @@
+query InquiryList($filter: InquiryFilter, $sort: InquirySort, $page: Int, $perPage: Int) {
+  inquiries(filter: $filter, sort: $sort, page: $page, perPage: $perPage) {
+    items {
+      id
+      receivedAt
+      subject
+      category
+      priority
+      status
+      assignee {
+        id
+        name
+      }
+    }
+    total
+    page
+    perPage
+  }
+}

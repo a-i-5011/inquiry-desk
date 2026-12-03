@@ -10,14 +10,22 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.1.1",
     "nuxt": "~4.7.1",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"
   },
   "devDependencies": {
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/client-preset": "^7.0.1",
+    "@graphql-codegen/typescript": "^7.0.1",
+    "@graphql-codegen/typescript-resolvers": "^7.0.1",
+    "@graphql-typed-document-node/core": "^3.2.0",
     "@nuxt/eslint": "^1.17.0",
     "@tailwindcss/vite": "^4.3.5",
     "eslint": "^10.16.0",

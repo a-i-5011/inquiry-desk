@@ -1,0 +1,184 @@
+"""
+対応状況（未対応・対応中・回答待ち・完了）
+"""
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+}
+
+"""
+種別（製品について・料金と契約・不具合・その他）
+"""
+enum InquiryCategory {
+  PRODUCT
+  BILLING
+  BUG
+  OTHER
+}
+
+"""
+優先度
+"""
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+"""
+受付経路（Web フォーム・メール・電話）
+"""
+enum Channel {
+  WEB
+  EMAIL
+  PHONE
+}
+
+"""
+一覧の並び替え
+"""
+enum InquirySort {
+  RECEIVED_AT_DESC
+  RECEIVED_AT_ASC
+  """
+  優先度の高い順。同じ優先度の中は受付日の新しい順
+  """
+  PRIORITY_DESC
+}
+
+type Staff {
+  id: ID!
+  name: String!
+}
+
+"""
+問い合わせをした顧客。すべて架空
+"""
+type Customer {
+  name: String!
+  company: String
+  email: String
+  phone: String
+}
+
+"""
+対応で変えた項目。値は生の値（enum の値・スタッフ ID・YYYY-MM-DD）で、表示の言葉は画面で付ける
+"""
+type FieldChange {
+  """
+  status / priority / assigneeId / nextActionDate のどれか
+  """
+  field: String!
+  before: String
+  after: String
+}
+
+type Response {
+  id: ID!
+  """
+  ISO 8601
+  """
+  createdAt: String!
+  staff: Staff!
+  content: String!
+  changes: [FieldChange!]!
+}
+
+type Inquiry {
+  id: ID!
+  """
+  ISO 8601
+  """
+  receivedAt: String!
+  channel: Channel!
+  subject: String!
+  body: String!
+  category: InquiryCategory!
+  priority: Priority!
+  status: InquiryStatus!
+  assignee: Staff
+  """
+  YYYY-MM-DD
+  """
+  nextActionDate: String
+  customer: Customer!
+  """
+  新しい順
+  """
+  responses: [Response!]!
+}
+
+input InquiryFilter {
+  """
+  空または未指定なら絞り込まない
+  """
+  statuses: [InquiryStatus!]
+  category: InquiryCategory
+  assigneeId: ID
+  """
+  true で担当者が未設定のものだけ。assigneeId と同時には指定できない
+  """
+  unassigned: Boolean
+  """
+  件名・本文・顧客名・会社名の部分一致。前後の空白を除き、100文字を超えた分は切り捨てる
+  """
+  keyword: String
+}
+
+type InquiryPage {
+  items: [Inquiry!]!
+  total: Int!
+  """
+  範囲内に直したあとのページ
+  """
+  page: Int!
+  """
+  20 か 50。ほかの値は 20 に直す
+  """
+  perPage: Int!
+}
+
+input AddResponseInput {
+  status: InquiryStatus!
+  priority: Priority!
+  assigneeId: ID
+  content: String!
+  """
+  YYYY-MM-DD
+  """
+  nextActionDate: String
+}
+
+type FieldError {
+  """
+  status / priority / assigneeId / content / nextActionDate / inquiryId のどれか
+  """
+  field: String!
+  message: String!
+}
+
+type AddResponsePayload {
+  """
+  成功したときの更新後の問い合わせ。入力エラーのときは null
+  """
+  inquiry: Inquiry
+  fieldErrors: [FieldError!]!
+}
+
+type Query {
+  inquiries(filter: InquiryFilter, sort: InquirySort = RECEIVED_AT_DESC, page: Int = 1, perPage: Int = 20): InquiryPage!
+  """
+  無ければ null
+  """
+  inquiry(id: ID!): Inquiry
+  staffMembers: [Staff!]!
+}
+
+type Mutation {
+  """
+  対応を追加し、問い合わせの状況・優先度・担当者・次の対応日を更新する。入力チェックのエラーは fieldErrors で返す
+  """
+  addResponse(inquiryId: ID!, input: AddResponseInput!): AddResponsePayload!
+}

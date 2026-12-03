@@ -1,0 +1,37 @@
+query InquiryDetail($id: ID!) {
+  inquiry(id: $id) {
+    id
+    receivedAt
+    channel
+    subject
+    body
+    category
+    priority
+    status
+    assignee {
+      id
+      name
+    }
+    nextActionDate
+    customer {
+      name
+      company
+      email
+      phone
+    }
+    responses {
+      id
+      createdAt
+      staff {
+        id
+        name
+      }
+      content
+      changes {
+        field
+        before
+        after
+      }
+    }
+  }
+}
