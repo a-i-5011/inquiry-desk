@@ -70,7 +70,7 @@ export type InquiryDetailQueryVariables = Exact<{
 }>;
 
 
-export type InquiryDetailQuery = { inquiry: { id: string, receivedAt: string, channel: Channel, subject: string, body: string, category: InquiryCategory, priority: Priority, status: InquiryStatus, nextActionDate: string | null, assignee: { id: string, name: string } | null, customer: { name: string, company: string | null, email: string | null, phone: string | null }, responses: Array<{ id: string, createdAt: string, content: string, staff: { id: string, name: string }, changes: Array<{ field: string, before: string | null, after: string | null }> }> } | null };
+export type InquiryDetailQuery = { inquiry: { id: string, receivedAt: string, updatedAt: string, channel: Channel, subject: string, body: string, category: InquiryCategory, priority: Priority, status: InquiryStatus, nextActionDate: string | null, assignee: { id: string, name: string } | null, customer: { name: string, company: string | null, email: string | null, phone: string | null }, responses: Array<{ id: string, createdAt: string, content: string, staff: { id: string, name: string }, changes: Array<{ field: string, before: string | null, after: string | null }> }> } | null };
 
 export type InquiryListQueryVariables = Exact<{
   filter?: InquiryFilter | null | undefined;
@@ -131,6 +131,7 @@ export const InquiryDetailDocument = new TypedDocumentString(`
   inquiry(id: $id) {
     id
     receivedAt
+    updatedAt
     channel
     subject
     body

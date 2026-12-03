@@ -72,3 +72,11 @@
     @apply outline-2 outline-offset-2 outline-focus;
   }
 }
+
+/*
+ * 詳細画面の2列（1024px 以上）。左は残りの幅、右は 360px（docs/design.md の「画面幅ごとの詳細」）。
+ * 任意の値のクラス（grid-cols-[…]）を書かないよう、名前を付けてここに置く
+ */
+@utility grid-cols-detail {
+  grid-template-columns: minmax(0, 1fr) --spacing(90);
+}

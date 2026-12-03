@@ -2,6 +2,7 @@ query InquiryDetail($id: ID!) {
   inquiry(id: $id) {
     id
     receivedAt
+    updatedAt
     channel
     subject
     body

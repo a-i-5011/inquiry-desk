@@ -8,12 +8,16 @@ import { computed, useId } from 'vue'
 
 defineOptions({ inheritAttrs: false })
 
-const { label, hint, error, type = 'text', isDisabled = false, isLabelHidden = false } = defineProps<{
+const { label, hint, error, id: givenId, type = 'text', isRequired = false, isDisabled = false, isLabelHidden = false } = defineProps<{
   label: string
   hint?: string
   /** エラーの文。渡すと aria-invalid になる */
   error?: string
+  /** 欄の id。外からフォーカスやリンクで指すときに渡す。省くと自動で作る */
+  id?: string
   type?: 'text' | 'search' | 'email' | 'tel'
+  /** 必須の印（*）を付け、aria-required にする */
+  isRequired?: boolean
   isDisabled?: boolean
   /** ラベルを読み上げ専用にする（見た目で分かるとき） */
   isLabelHidden?: boolean
@@ -21,10 +25,11 @@ const { label, hint, error, type = 'text', isDisabled = false, isLabelHidden = f
 
 const model = defineModel<string>({ default: '' })
 
-const id = useId()
-const hintId = `${id}-hint`
-const errorId = `${id}-error`
-const describedBy = computed(() => [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined)
+const autoId = useId()
+const id = computed(() => givenId ?? autoId)
+const hintId = computed(() => `${id.value}-hint`)
+const errorId = computed(() => `${id.value}-error`)
+const describedBy = computed(() => [hint && hintId.value, error && errorId.value].filter(Boolean).join(' ') || undefined)
 </script>
 
 <template>
@@ -33,13 +38,18 @@ const describedBy = computed(() => [hint && hintId, error && errorId].filter(Boo
       :for="id"
       class="text-sm font-bold"
       :class="isLabelHidden && 'sr-only'"
-    >{{ label }}</label>
+    >{{ label }}<span
+      v-if="isRequired"
+      class="text-danger"
+      aria-hidden="true"
+    > *</span></label>
     <input
       :id="id"
       v-model="model"
       v-bind="$attrs"
       :type="type"
       :disabled="isDisabled"
+      :aria-required="isRequired || undefined"
       :aria-invalid="error ? true : undefined"
       :aria-describedby="describedBy"
       class="min-h-11 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-text placeholder:text-text-muted disabled:cursor-not-allowed disabled:bg-surface-muted lg:min-h-10"

@@ -38,6 +38,8 @@ export interface InquiryRecord {
   id: string
   /** ISO 8601（UTC） */
   receivedAt: string
+  /** 最終更新。ISO 8601（UTC）。受付のときは receivedAt と同じで、対応を足すとその時刻になる */
+  updatedAt: string
   channel: ChannelValue
   subject: string
   body: string

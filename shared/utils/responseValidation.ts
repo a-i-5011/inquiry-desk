@@ -37,6 +37,16 @@ export function countCharacters(value: string): number {
   return Array.from(value).length
 }
 
+/** 担当者が必須になる対応状況か（未対応以外）。画面の必須の印と入力チェックで同じ条件を使う */
+export function isAssigneeRequired(status: string | null): boolean {
+  return isInquiryStatus(status) && status !== 'NEW'
+}
+
+/** 次の対応日が必須になる対応状況か（対応中・回答待ち）。画面の必須の印と入力チェックで同じ条件を使う */
+export function isNextActionDateRequired(status: string | null): boolean {
+  return status === 'IN_PROGRESS' || status === 'WAITING'
+}
+
 function isBlank(value: string | null): boolean {
   return value === null || value.trim() === ''
 }
@@ -60,7 +70,7 @@ export function validateResponseInput(
   // 担当者: 未対応以外では必須
   const assigneeId = isBlank(input.assigneeId) ? null : input.assigneeId
   if (assigneeId === null) {
-    if (status !== null && status !== 'NEW') add('assigneeId', '未対応以外にするときは、担当者を選んでください')
+    if (isAssigneeRequired(status)) add('assigneeId', '未対応以外にするときは、担当者を選んでください')
   }
   else if (options.isKnownStaffId && !options.isKnownStaffId(assigneeId)) {
     add('assigneeId', '担当者が見つかりません')
@@ -74,7 +84,7 @@ export function validateResponseInput(
   // 次の対応日: 対応中・回答待ちでは必須、今日以降。完了では入力できない
   const nextActionDate = isBlank(input.nextActionDate) ? null : input.nextActionDate
   if (nextActionDate === null) {
-    if (status === 'IN_PROGRESS' || status === 'WAITING') add('nextActionDate', '対応中・回答待ちのときは、次の対応日を入力してください')
+    if (isNextActionDateRequired(status)) add('nextActionDate', '対応中・回答待ちのときは、次の対応日を入力してください')
   }
   else if (status === 'RESOLVED') {
     add('nextActionDate', '完了のときは、次の対応日を空にしてください')

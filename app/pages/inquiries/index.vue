@@ -44,9 +44,28 @@ const range = computed(() => {
 const isLoading = computed(() => status.value === 'pending')
 const isError = computed(() => status.value === 'error')
 
+const route = useRoute()
+const { remember } = useLastInquiryListPath()
+
 function onOpen(id: string) {
+  // 保存後と「一覧へ戻る」で、この条件の一覧に戻れるように覚えておく（FR-D05、D09）
+  remember(route.fullPath)
   navigateTo(`/inquiries/${id}`)
 }
+
+// 詳細で保存したあとの知らせ。フォーカスを移して読み上げる（表示と同時に入れた live region は読まれないことがあるため）
+const savedNotice = ref<string | null>(null)
+const savedNoticeRef = useTemplateRef<HTMLElement>('savedNoticeRef')
+onMounted(async () => {
+  savedNotice.value = useInquirySavedNotice().take()
+  if (!savedNotice.value) return
+  await nextTick()
+  savedNoticeRef.value?.focus()
+})
+// 条件を変えたら知らせを消す
+watch(() => route.query, () => {
+  savedNotice.value = null
+})
 
 async function onPage(page: number) {
   await setPage(page)
@@ -77,6 +96,16 @@ async function onPage(page: number) {
         </template>
       </p>
     </div>
+
+    <p
+      v-if="savedNotice"
+      ref="savedNoticeRef"
+      role="status"
+      tabindex="-1"
+      class="rounded-md border border-success bg-success-subtle px-4 py-3 text-sm font-bold text-success"
+    >
+      {{ savedNotice }}
+    </p>
 
     <InquiryFilterBar
       :condition="condition"

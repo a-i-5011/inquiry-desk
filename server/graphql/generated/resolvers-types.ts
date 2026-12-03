@@ -78,6 +78,8 @@ export type Inquiry = {
   responses: Array<Response>;
   status: InquiryStatus;
   subject: Scalars['String']['output'];
+  /** 最終更新の日時（ISO 8601）。受付のときは receivedAt と同じで、対応を足すとその時刻になる */
+  updatedAt: Scalars['String']['output'];
 };
 
 /** 種別（製品について・料金と契約・不具合・その他） */
@@ -329,6 +331,7 @@ export type InquiryResolvers<ContextType = GraphQLContext, ParentType extends Re
   responses?: Resolver<Array<ResolversTypes['Response']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['InquiryStatus'], ParentType, ContextType>;
   subject?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  updatedAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type InquiryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['InquiryPage'] = ResolversParentTypes['InquiryPage']> = {

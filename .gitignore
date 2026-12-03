@@ -13,6 +13,7 @@ node_modules
 # Storybook / tests
 storybook-static
 coverage
+.playwright-mcp/
 
 # Local drafts and notes (move to docs/ after cleanup if they should be kept)
 docs/local/

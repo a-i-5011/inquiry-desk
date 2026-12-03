@@ -142,8 +142,9 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | 1 雛形 | 完了 | phase1-scaffold | [phase1](2026-12-03-phase1-scaffold.md) |
 | 2 型・モック API | 完了 | phase2-graphql | [phase2](2026-12-03-phase2-graphql.md) |
 | 3 Figma | 完了 | phase3-figma | [phase3](2026-12-03-phase3-figma.md) |
-| 4 基本部品・一覧 | 完了・コミット待ち | phase4-list | [phase4](2026-12-03-phase4-list.md) |
-| 5 詳細・対応入力 | 未着手 | — | — |
+| 4 基本部品・一覧 | 完了 | phase4-list | [phase4](2026-12-03-phase4-list.md) |
+| 5 詳細・対応入力 | 完了・コミット待ち | phase5-detail | [phase5](2026-12-03-phase5-detail.md) |
+| Figma の手直し（Phase 5 のあと） | 完了・コミット待ち | figma-fixes | 記録は `docs/local/2026-12-03-figma-fixes.md`（Phase 6 で `design.md` に移す） |
 | 6 Storybook・Figma 並置 | 未着手 | — | — |
 | 7 Vitest | 未着手 | — | — |
 | 8 CI | 未着手 | — | — |
@@ -168,12 +169,17 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 3 | `danger` の hover のトークンが無い。Figma では仮に下線で表している。BaseButton を作るときにトークンを足すか決める → 対応済み（コードに `--color-danger-hover: #8f1c13`。Figma への反映は下の Phase 4 の行） | 4 |
 | Phase 3 | 1280 の絞り込みの並びのままだと 1024 でキーワード欄が潰れる。ボタンを次の行に折り返す（FR-R02） → 対応済み | 4 |
 | Phase 3 | Button の高さ 40px はタッチには小さい。大きさの種類（44px）を足すか決める（FR-R07） → 対応済み（props は足さず、1023 以下で 44px・1024 以上で 40px） | 4 |
-| Phase 3 | 375 の詳細はフォームまでのスクロールが長い。並びを変えるか、ページ内リンクを置くかを触って決める | 5 |
+| Phase 3 | 375 の詳細はフォームまでのスクロールが長い。並びを変えるか、ページ内リンクを置くかを触って決める → 対応済み（並びは Figma のまま、767px 以下だけ見出しの下に「対応の入力へ移動」のページ内リンク） | 5 |
 | Phase 3 | Figma の Variables の数値は 32 ビットの小数（1.6 が 1.600000023841858 になる）。MCP で読んだら丸める → 対応済み（小数第3位で丸めて読む） | 4 |
-| Phase 4 | 詳細を開く前の一覧の条件を覚える `useState('lastInquiryListQuery')` はまだ無い。一覧の `onOpen` で `route.fullPath` を覚えてから `navigateTo` する | 5 |
-| Phase 4 | BaseSelect に `error` が無い。BaseTextarea・BaseDatePicker も無い。BaseTextField と同じ形（`aria-invalid`・`aria-describedby`）で作る | 5 |
+| Phase 4 | 詳細を開く前の一覧の条件を覚える `useState('lastInquiryListQuery')` はまだ無い。一覧の `onOpen` で `route.fullPath` を覚えてから `navigateTo` する → 対応済み（`useLastInquiryListPath`） | 5 |
+| Phase 4 | BaseSelect に `error` が無い。BaseTextarea・BaseDatePicker も無い。BaseTextField と同じ形（`aria-invalid`・`aria-describedby`）で作る → 対応済み（BaseDatePicker はネイティブの date） | 5 |
 | Phase 4 | 部品は `~/…` と `#shared/…` を import している。`.storybook/main.ts` の `viteFinal` で別名を足す。BaseMultiSelect・BaseDialog の開閉とフォーカスは `play` で確かめる。一覧の 0件・読み込み中・エラーは Figma にフレームが無いのでストーリーで見せる | 6 |
-| Phase 4 | Figma に `color/danger-hover`（`#8f1c13`）が無く、Button の danger・hover が仮の下線のまま。完了条件「Figma の色がコードと一致」のため Variables に足して置き換える | 6 |
+| Phase 4 | Figma に `color/danger-hover`（`#8f1c13`）が無く、Button の danger・hover が仮の下線のまま。完了条件「Figma の色がコードと一致」のため Variables に足して置き換える → 対応済み（figma-fixes） | 6 |
+| Phase 5 | 新しい部品（BaseTextarea・BaseDatePicker・InquiryTimeline・InquiryResponseForm）と、足した props（フォームの部品の `id`・`isRequired`、BaseSelect の `error`、BaseEmptyState の `titleTag`）のストーリー。InquiryResponseForm の `play`（必須エラー: 要約の件数・最初のエラーの欄へのフォーカス・`aria-invalid`）と、`serverErrors`・`formError`・`isSaving` のストーリー。日付が絡むストーリーは今日に依存する | 6 |
+| Phase 5 | Figma をコードに揃える（ユーザーの判断）: 375 の詳細のフレームに「対応の入力へ移動」のリンクを足す。入力エラーのフレームは、エラーのときも補足を残してその下にエラーを出す形に直す → リンクと入力エラーは対応済み（figma-fixes）。Select・Textarea・DatePicker の部品が Figma に無い件は残り。並置のストーリーで要るものだけ足し、残りは `design.md` に書く | 6 |
+| Figma の手直し | `docs/local/2026-12-03-figma-fixes.md` の記録を整理して `docs/design.md` に移す。TextField の部品に `error` のプロパティを足したので、並置のストーリーで見る。新しい変数 `color/danger-hover` の並びはユーザーが Figma の画面で `color/danger` の隣へ動かす | 6 |
+| Figma の手直し | `shared/utils/responseValidation.ts` の `isAssigneeRequired`・`isNextActionDateRequired` のテスト（画面の必須の印と入力チェックの条件） | 7 |
+| Phase 5 | `app/utils/responseChanges.ts` の `formatFieldChange` と `useResponseForm`（エラーの順 `RESPONSE_FORM_FIELD_ORDER`、欄を変えるとエラーが消える、完了で日付が空になる、`setServerErrors`）のテスト | 7 |
 | Phase 4 | `app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
 | Phase 4 | 「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
 

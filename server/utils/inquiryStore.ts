@@ -174,7 +174,7 @@ export function addResponse(inquiryId: string, params: AddResponseParams, now: D
     changes: diffTrackedState(before, after),
   }
 
-  Object.assign(inquiry, after)
+  Object.assign(inquiry, after, { updatedAt: response.createdAt })
   inquiry.responses.unshift(response)
   return { ok: true, inquiry }
 }

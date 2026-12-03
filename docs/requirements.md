@@ -128,6 +128,7 @@
 |---|---|---|
 | id | string | 例: `INQ-000123` |
 | receivedAt | 日時 | 受付日時 |
+| updatedAt | 日時 | 最終更新の日時。受付のときは受付日時と同じで、対応を足すとその時刻になる |
 | channel | `WEB` / `EMAIL` / `PHONE` | 受付経路 |
 | subject | string | 件名 |
 | body | string | 本文 |
@@ -194,6 +195,7 @@ type Response {
 type Inquiry {
   id: ID!
   receivedAt: String!       # ISO 8601
+  updatedAt: String!        # ISO 8601。受付時は receivedAt と同じ、対応を足すとその時刻
   channel: Channel!
   subject: String!
   body: String!
@@ -249,7 +251,7 @@ type Mutation {
 |---|---|
 | `inquiries` | `page` が範囲外なら範囲内に直し、直したあとの `page` を返す。`perPage` は 20 か 50 のみ（ほかは 20 にする）。`keyword` は件名・本文・顧客名・会社名の部分一致 |
 | `inquiry` | 存在しない ID は `null`（REST の 404 に当たる） |
-| `addResponse` | 4.4 の入力チェックに合わなければ、保存せずに `fieldErrors` で欄ごとのエラーを返す（GraphQL のエラーにはしない）。成功したら問い合わせ本体の状況・優先度・担当者・次の対応日も更新し、`inquiry` を返す。存在しない `inquiryId` は `fieldErrors` に `inquiryId` のエラーを返す |
+| `addResponse` | 4.4 の入力チェックに合わなければ、保存せずに `fieldErrors` で欄ごとのエラーを返す（GraphQL のエラーにはしない）。成功したら問い合わせ本体の状況・優先度・担当者・次の対応日と `updatedAt`（対応の時刻）も更新し、`inquiry` を返す。存在しない `inquiryId` は `fieldErrors` に `inquiryId` のエラーを返す |
 | `staffMembers` | 絞り込みと担当者の選択肢に使う |
 
 ### 値の対応

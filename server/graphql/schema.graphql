@@ -92,6 +92,10 @@ type Inquiry {
   ISO 8601
   """
   receivedAt: String!
+  """
+  最終更新の日時（ISO 8601）。受付のときは receivedAt と同じで、対応を足すとその時刻になる
+  """
+  updatedAt: String!
   channel: Channel!
   subject: String!
   body: String!

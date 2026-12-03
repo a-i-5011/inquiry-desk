@@ -211,8 +211,11 @@ export function createSeedData(): SeedResult {
       state = next
     })
 
+    const receivedAt = new Date(receivedAtTime).toISOString()
     drafts.push({
-      receivedAt: new Date(receivedAtTime).toISOString(),
+      receivedAt,
+      // いちばん新しい対応の日時。対応が無ければ受付日時
+      updatedAt: history.at(-1)?.createdAt ?? receivedAt,
       channel,
       subject: template.subject,
       body: template.body,

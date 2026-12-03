@@ -120,7 +120,6 @@ function clearDialog() {
           v-model="statuses"
           label="対応状況"
           :options="statusOptions"
-          hint="複数選べる"
         />
       </div>
       <div class="hidden md:block lg:w-36">
@@ -135,7 +134,6 @@ function clearDialog() {
           v-model="assignee"
           label="担当者"
           :options="assigneeOptions"
-          hint="未割り当てを含む"
         />
       </div>
       <div class="lg:min-w-64 lg:flex-1">
@@ -144,7 +142,6 @@ function clearDialog() {
           label="キーワード"
           type="search"
           placeholder="件名・本文・顧客名で検索"
-          hint="Enter か「検索」で反映"
           enterkeyhint="search"
         />
       </div>
@@ -191,7 +188,6 @@ function clearDialog() {
           v-model="draftAssignee"
           label="担当者"
           :options="assigneeOptions"
-          hint="未割り当てを含む"
         />
       </div>
       <template #footer>
