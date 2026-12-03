@@ -4,7 +4,7 @@
 
 [要件定義](../requirements.md) の問い合わせ管理画面を、1日で作る。
 
-- Nuxt4 + TypeScript + Tailwind CSS v4 で、一覧（URL と連動する絞り込み）と詳細・対応入力を作る
+- Nuxt4 + TypeScript + Tailwind CSS v4 で、一覧（URL と連動する絞り込み）と詳細・対応入力を作る。PC（1280・1024）、タブレット（768）、スマートフォン（375）の幅で使えるようにする
 - API は GraphQL のモック（`server/` 上の graphql-yoga）にし、画面側の型はスキーマから生成する。クライアントのキャッシュは持たず `useAsyncData` で取る
 - コンポーネントを3層（トークン → 基本部品 → 組み合わせ）に分け、すべてに Storybook 11 のストーリーを付ける
 - デザインを先に Figma で作り（トークン・基本部品・一覧画面）、Figma MCP から部品を1つ作る。Storybook には Figma のフレームを並べる
@@ -16,9 +16,11 @@
 
 - [ ] 一覧で、ページネーション・絞り込み・並び替えが URL のクエリと連動し、リロードや戻るボタンで条件が残る（FR-L01〜L11）
 - [ ] 詳細画面で対応を入力・保存でき、必須の抜けにエラーが出る。保存後、開く前の条件の一覧に戻る（FR-D01〜D09）
+- [ ] 一覧と詳細が 1280・1024・768・375 の幅で Figma のフレームどおりに並び、崩れない。375 の絞り込みの画面でフォーカスが行き来する（FR-R01〜R07）
 - [ ] 入力チェックが画面とサーバーの両方にあり、同じルールを使っている（4.4）。サーバーの入力チェックのエラーは `addResponse` の `fieldErrors` で返り、画面の欄ごとのエラーに出る
 - [ ] GraphQL のスキーマが `server/graphql/schema.graphql` にあり、画面側のクエリの型が codegen で生成されている（手書きの型や `any` で受けていない）
 - [ ] CI で、生成した型がスキーマとクエリに対して最新であることを確かめている
+- [ ] （削れる）`docs/data-model.md` が `schema.graphql` の説明から生成されていて、ER 図・型ごとの項目の表・enum の値と表示名の対応表がある。CI で最新か確かめている
 - [ ] 基本部品と組み合わせのコンポーネントすべてに Storybook のストーリーがあり、Docs が表示される
 - [ ] Storybook のサイドバーが「トークン / 基本部品 / 組み合わせ」に分かれている
 - [ ] `play` のインタラクションテストが3つ以上あり（Pagination の「次へ」、FilterBar の絞り込み、ResponseForm の必須エラー）、Vitest から実行して通る
@@ -38,6 +40,7 @@
 - Nuxt3 以降・Storybook の運用・Figma を用いた開発を、一通り載せた見本として作る
 - README と `docs/plans/` は、作り方を説明する材料にする
 - 題材は一般的な業務画面にして、ほかの Vue/Nuxt のプロジェクトでも使えるようにする
+- 表示の幅は当初 1024〜1920 だったが、タブレットとスマートフォンも要件に入れた（2026-12-03、Phase 3 の途中でユーザーが判断）。事業所や外出先ではタブレットで使う場面が多いため。Figma に各幅のフレームがある
 - API は当初 REST の3本の予定だったが、GraphQL に変えた（2026-12-03）。スキーマを先に決めて型を生成する進め方と、入力チェックのエラーを結果の型で返す設計を見せるため。その分、時間は30分ほど増える
 
 ## 設計の要点
@@ -52,7 +55,7 @@
 | TypeScript | 5.9 系 | `vue-tsc` が TypeScript の JS API に依存するため、7 系（ネイティブ版）は避ける |
 | API | GraphQL。サーバーは `graphql-yoga`（6 系）を Nuxt の `server/api/graphql.ts` に載せる。`graphql` は 16 系か 17 系（yoga の対応範囲で選ぶ） | Nitro（h3）の上でそのまま動き、エンドポイントが1つで済む |
 | 型の生成 | GraphQL Code Generator（`@graphql-codegen/cli` 8 系 + `client-preset` 7 系）。生成物はコミットし、CI で最新か確かめる | クエリから `TypedDocumentNode` を作り、変数と結果に型を付ける。生成物をコミットすると、型チェックの前に生成の手順が要らない |
-| GraphQL のクライアント | ライブラリを入れず、`print()` したクエリを `$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData` | Apollo や urql の正規化キャッシュを入れると、サーバーのデータを二重に持つことになり、Pinia を入れない理由と食い違う |
+| GraphQL のクライアント | ライブラリを入れず、codegen が作る `TypedDocumentString`（`documentMode: 'string'`）を `$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData`。Phase 2 で `print()` 案から変えた（画面のバンドルに `graphql` 本体を入れないため） | Apollo や urql の正規化キャッシュを入れると、サーバーのデータを二重に持つことになり、Pinia を入れない理由と食い違う |
 | 状態管理 | Pinia なし | 要件定義の「状態の持ち方」のとおり |
 
 ### URL と状態
@@ -86,6 +89,7 @@ server/graphql/              schema.graphql とリゾルバ
 server/utils/                ダミーデータの生成とメモリ上の保存
 codegen.ts                   GraphQL Code Generator の設定
 docs/requirements.md         要件定義
+docs/data-model.md           データ構造の文書（schema.graphql から生成する。手で編集しない）
 docs/plans/                  作業ごとのプラン
 ```
 
@@ -107,13 +111,13 @@ docs/plans/                  作業ごとのプラン
 | 0 | — | 準備: 要件定義、全体プラン、`CLAUDE.md`、`.gitignore`（秘密情報の除外を最初のコミットに入れる） | 要件定義と全体プラン |
 | 1 | 〜30分 | 雛形: Nuxt4・TS・Tailwind v4・ESLint。トークンを定義。画面の外枠 | 起動する空のアプリ |
 | 2 | 〜1.5時間 | `shared/` に選択肢・入力チェック・日付の整形。`server/` にダミーデータ、GraphQL のスキーマ・リゾルバ・エンドポイント。codegen と `gqlFetch` を用意する | GraphiQL か curl でクエリと mutation が返る。生成した型で型チェックが通る |
-| 3 | 〜1時間（Phase 2 と並行） | Figma: MCP の対応状況（読み取り・書き込み、必要なプラン）をその日の公式ドキュメントで確かめる。[ワイヤーフレーム](../design/wireframes.md) をもとに、トークン・基本部品・一覧画面のフレームを作る。MCP で書き込めれば Claude が、できなければ開発者が手で作るか Community の UI キットを使う | Figma のファイルとフレームの URL 一覧 |
-| 4 | 〜1.5時間 | 基本部品を作る。Figma MCP からフレームを読み、部品を1つ（BaseBadge か BaseButton）作る。一覧ページと `useInquiryListQuery`、FilterBar・InquiryTable | URL と連動する一覧 |
-| 5 | 〜1時間 | 詳細ページ、InquiryTimeline、InquiryResponseForm と `useResponseForm`。保存後に元の一覧へ戻す | 対応の保存ができる |
+| 3 | 〜1時間（Phase 2 と並行） | Figma: MCP の対応状況（読み取り・書き込み、必要なプラン）をその日の公式ドキュメントで確かめる。[デザインの文書](../design.md) のワイヤーフレームをもとに、トークン・基本部品・一覧画面のフレームを作る。MCP で書き込めれば Claude が、できなければ開発者が手で作るか Community の UI キットを使う | Figma のファイルとフレームの URL 一覧 |
+| 4 | 〜2時間 | 基本部品を作る。Figma MCP からフレームを読み、部品を1つ（BaseBadge か BaseButton）作る。一覧ページと `useInquiryListQuery`、FilterBar・InquiryTable。画面幅ごとの一覧（1024 の折り返し、768 の4列、375 のカードと絞り込みの画面） | URL と連動し、4つの幅で崩れない一覧 |
+| 5 | 〜1.5時間 | 詳細ページ、InquiryTimeline、InquiryResponseForm と `useResponseForm`。保存後に元の一覧へ戻す。画面幅ごとの詳細（768 と 375 は1列） | 対応の保存ができ、4つの幅で崩れない詳細 |
 | 6 | 〜1.5時間 | Storybook 11 を入れ、全コンポーネントのストーリー、サイドバーの3層、`play` 3本、a11y アドオン、designs アドオンで Phase 3 のフレームを並べる | Storybook が起動しチェックが通る |
 | 7 | 〜1時間 | Vitest: ロジックのテストと、Storybook の `play` を Vitest から実行する設定 | `pnpm test` が通る |
-| 8 | 〜45分 | GitHub Actions（codegen の生成物が最新か・typecheck・lint・test）。GitHub の非公開リポジトリ作成と push は、この時点で可否を確認する | CI が通る |
-| 9 | 〜30分 | README（やったこと・つまずいたこと・状態の持ち方・戻るボタンの動き・Claude Code の使い方）。全体の自己レビュー | README |
+| 8 | 〜45分 | GitHub Actions（codegen の生成物と `docs/data-model.md` が最新か・typecheck・lint・test）。GitHub の非公開リポジトリ作成と push は、この時点で可否を確認する | CI が通る |
+| 9 | 〜30分＋データ構造の文書に〜45分 | README（やったこと・つまずいたこと・状態の持ち方・戻るボタンの動き・Claude Code の使い方）。データ構造の文書: `schema.graphql` の型・項目・enum の値に説明（`"""`）を書き、`pnpm docs:schema` で `docs/data-model.md`（ER 図・項目の表・enum の値と表示名の対応表。表示名は `shared/utils/options.ts` から読む）を生成する。`requirements.md` の 5・6 章に、要件定義のときの草案で、今の正は `data-model.md` だと書く。全体の自己レビュー | README、`docs/data-model.md` |
 | 余裕があれば | — | 新規登録画面、a11y の手直し、スキル（基本部品＋ストーリー＋テスト）、フック（編集後に型チェックと lint）、E2E 1本 | — |
 
 Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書き、終わりにコミットする。
@@ -135,8 +139,8 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 |---|---|---|---|
 | 0 準備 | 完了 | 管理セッションで実施 | このファイル |
 | 1 雛形 | 完了 | phase1-scaffold | [phase1](2026-12-03-phase1-scaffold.md) |
-| 2 型・モック API | 未着手 | — | — |
-| 3 Figma | 未着手 | — | — |
+| 2 型・モック API | 完了・コミット待ち | phase2-graphql | [phase2](2026-12-03-phase2-graphql.md) |
+| 3 Figma | 完了 | phase3-figma | [phase3](2026-12-03-phase3-figma.md) |
 | 4 基本部品・一覧 | 未着手 | — | — |
 | 5 詳細・対応入力 | 未着手 | — | — |
 | 6 Storybook・Figma 並置 | 未着手 | — | — |
@@ -146,19 +150,35 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 
 ### 詰まったときに削る順
 
-1. 新規登録画面
-2. Figma MCP（Phase 3 のフレームは手で作り、Phase 4 の MCP からの部品づくりをやめる。フレームと designs アドオンの並置は残す）
-3. スキルとフック
-4. `play` を Vitest から実行する仕組み（Storybook 上で手で確かめるだけにする）
+1. データ構造の文書（`docs/data-model.md` の生成。削るときも、`schema.graphql` に説明を書くところまでは残す）
+2. 新規登録画面
+3. Figma MCP（Phase 3 のフレームは手で作り、Phase 4 の MCP からの部品づくりをやめる。フレームと designs アドオンの並置は残す）
+4. スキルとフック
+5. `play` を Vitest から実行する仕組み（Storybook 上で手で確かめるだけにする）
 
 Storybook のストーリー、Vitest のロジックのテスト、CI は削らない。
 
+画面幅を要件に入れたことで Phase 4・5 が合わせて1時間ほど延びる。どこで吸収するか（新規登録画面を今のうちに外すか、全体の時間を延ばすか）は決めていない。Phase 4 が終わった時点で、管理セッションが残りの時間を見て判断する。
+
+### Phase をまたぐ申し送り
+
+| 出どころ | 内容 | 受け取る Phase |
+|---|---|---|
+| Phase 3 | `danger` の hover のトークンが無い。Figma では仮に下線で表している。BaseButton を作るときにトークンを足すか決める | 4 |
+| Phase 3 | 1280 の絞り込みの並びのままだと 1024 でキーワード欄が潰れる。ボタンを次の行に折り返す（FR-R02） | 4 |
+| Phase 3 | Button の高さ 40px はタッチには小さい。大きさの種類（44px）を足すか決める（FR-R07） | 4 |
+| Phase 3 | 375 の詳細はフォームまでのスクロールが長い。並びを変えるか、ページ内リンクを置くかを触って決める | 5 |
+| Phase 3 | Figma の Variables の数値は 32 ビットの小数（1.6 が 1.600000023841858 になる）。MCP で読んだら丸める | 4 |
+
+
 ## 検証
 
+- 画面幅: 1280・1024・768・375 で一覧と詳細を開き、Figma のフレームと見比べる。375 の絞り込みの画面をキーボードで開閉し、フォーカスの行き来を確かめる
 - 一覧: 条件を変える → リロード → 同じ条件。条件を3回変える → 戻る3回で順に戻る。不正なクエリ（`?page=-1&status=foo`）で既定値に直る
 - 詳細: 2ページ目・絞り込みありの一覧から開く → 対応内容を空で保存 → エラーとフォーカス移動 → 入力して保存 → 元の条件の一覧に戻り、変更が反映されている
 - API: `addResponse` に不正な入力を送ると保存されず `fieldErrors` が返る。存在しない ID の `inquiry` は `null`。範囲外の `page` は直した値が返る。予期しないエラーで内部情報が返らない
 - スキーマを変えると、codegen の生成物と画面側の型チェックで食い違いが分かる
+- スキーマの説明を変えて `pnpm docs:schema` を走らせると `docs/data-model.md` が変わり、走らせずに push すると CI が落ちる
 - キーボードだけで UC-01〜05 を行う
 - `pnpm typecheck`、`pnpm lint`、`pnpm test`、Storybook の a11y パネル、CI の結果
 
@@ -176,9 +196,10 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | リスク | 対策 |
 |---|---|
 | Storybook の Vue3 構成で、Tailwind v4 やパスの別名（`~/`）が効かない | `.storybook/main.ts` の `viteFinal` で Tailwind のプラグインと別名を足す。早めに Phase 6 の頭で確かめる |
-| Vitest のブラウザモードの準備（Playwright のブラウザ）が CI で重い | CI ではブラウザのキャッシュを使う。だめなら `play` は Storybook 上の確認に落とす（削る順の4） |
-| Figma MCP で書き込めない、または今のプランで使えない | フレームは手で作るか UI キットを使う。MCP は読み取り（フレーム → コード）だけ試す。それも使えなければ削る順の2に従う |
+| Vitest のブラウザモードの準備（Playwright のブラウザ）が CI で重い | CI ではブラウザのキャッシュを使う。だめなら `play` は Storybook 上の確認に落とす（削る順の5） |
+| Figma MCP で書き込めない、または今のプランで使えない | フレームは手で作るか UI キットを使う。MCP は読み取り（フレーム → コード）だけ試す。それも使えなければ削る順の3に従う |
 | graphql-yoga・codegen・`graphql` のメジャー版の組み合わせが合わない | `graphql` を 16 系に下げる。それでも合わなければ codegen をやめず、yoga の代わりに `graphql` の `execute` を h3 のハンドラから直接呼ぶ |
+| 開発時に `graphql` 17 の開発版（Nitro）と通常版（graphql-yoga）が混ざり、`instanceof GraphQLError` が一致しない | Phase 2 で対処済み。サーバーのコードは `graphql` を直接 import せず、公開してよいエラーは自前の `PublicGraphQLError` で判定する。本番ビルドでは起きないことを管理セッションで確かめた |
 | 時間が足りない | 削る順に従う。README は最後の30分を必ず確保する |
 
 ## 自己レビュー
