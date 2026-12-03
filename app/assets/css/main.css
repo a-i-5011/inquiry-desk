@@ -1,9 +1,11 @@
 @import "tailwindcss";
+/* Figma と同じ Noto Sans JP をアプリから配る（外部のフォント配信に通信しないため）。可変フォントで太さは 100〜900 */
+@import "@fontsource-variable/noto-sans-jp";
 
 /*
  * デザイントークン
  * Tailwind の既定の色・文字サイズ・角丸・影は initial で消し、意味で名付けた値だけを置く。
- * 色の組み合わせのコントラスト比は docs/plans/2026-12-03-phase1-scaffold.md に記録している（WCAG AA）。
+ * 色の組み合わせのコントラスト比は docs/design.md の「色の組み合わせとコントラスト比」に記録している（WCAG AA）。
  */
 @theme {
   /* 色 */
@@ -20,6 +22,7 @@
   --color-primary-hover: #174a9c;
   --color-primary-subtle: #e7effb;
   --color-danger: #b42318;
+  --color-danger-hover: #8f1c13;
   --color-danger-subtle: #fdeceb;
   --color-success: #1b7339;
   --color-success-subtle: #e6f4eb;
@@ -32,7 +35,7 @@
   --color-current: currentColor;
 
   /* 文字 */
-  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  --font-sans: "Noto Sans JP Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;

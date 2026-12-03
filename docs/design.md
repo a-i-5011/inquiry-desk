@@ -83,14 +83,46 @@ Figma の Variables は、コレクション `tokens`（モード `Value`）の1
 - Figma で値を足したくなったら、先に `main.css` のトークンに足してから Figma に写す
 - 一致の確かめ方: `get_variable_defs` で読み返した色 20 個と文字サイズ 6 個を、`main.css` から取り出した値と `diff` で比べる（2026-12-03 に 26 件一致）
 
+### フォント
+
+コードと Figma の両方で Noto Sans JP を使う。コードは `@fontsource-variable/noto-sans-jp`（可変フォント、太さ 100〜900、OFL-1.1）を `main.css` で読み込み、アプリから配る。外部のフォント配信には通信しない。文字の範囲ごとにファイルが分かれていて、画面で使う文字の分だけ読み込まれる（一覧の1ページ目で約 30 ファイル・630 KB、2回目からはキャッシュ）。`--font-sans` の2番目以降（Hiragino Sans など）は、読み込みが終わるまでの代わり。
+
 ### Figma だけの制約
 
 | 項目 | コード | Figma | 理由 |
 |---|---|---|---|
-| フォント | `--font-sans` の先頭は Hiragino Sans | Noto Sans JP（`--font-sans` の候補の3番目） | Figma で使えるフォントに Hiragino Sans が無い |
 | 行の高さ | 倍率（1.6 など） | Text style に % で入れる。Variable は文字に結び付けない | Figma の行の高さの Variable は px として扱われる |
 | 数値の精度 | 1.6 | `get_variable_defs` では 1.600000023841858 | Variables の数値は 32 ビットの小数。読むときは丸める |
 | フォーカスの輪 | `outline` 2px・`outline-offset` 2px（`focus`） | 影 2 枚（`surface` 2px と `focus` 4px の広がり） | Figma に outline-offset が無い |
+
+### 色の組み合わせとコントラスト比
+
+WCAG 2.x の相対輝度で、`main.css` の値から計算した結果（2026-12-03）。基準は、文字が 4.5（AA）、線やフォーカスの輪など文字以外が 3（AA）。すべて基準を満たす。色を変えたら計算し直してこの表を更新する。計算のしかたは [Phase 4 のプラン](plans/2026-12-03-phase4-list.md) にある。
+
+| 前景 | 背景 | 比 | 基準 | 使う場所 |
+|---|---|---|---|---|
+| `text` | `surface` | 15.93 | 4.5 | 本文 |
+| `text` | `surface-muted` | 14.59 | 4.5 | ページの背景の上の本文 |
+| `text-muted` | `surface` | 7.54 | 4.5 | 補足・件数 |
+| `text-muted` | `surface-muted` | 6.90 | 4.5 | Badge の neutral |
+| `primary` | `surface` | 6.36 | 4.5 | リンク |
+| `primary-hover` | `surface` | 8.41 | 4.5 | リンクの hover |
+| `text-inverse` | `primary` | 6.36 | 4.5 | Button の primary |
+| `text-inverse` | `primary-hover` | 8.41 | 4.5 | Button の primary の hover |
+| `primary` | `primary-subtle` | 5.49 | 4.5 | Badge の primary |
+| `danger` | `surface` | 6.57 | 4.5 | エラーのメッセージ |
+| `danger` | `danger-subtle` | 5.75 | 4.5 | Badge の danger |
+| `text-inverse` | `danger` | 6.57 | 4.5 | Button の danger |
+| `text-inverse` | `danger-hover` | 8.96 | 4.5 | Button の danger の hover |
+| `success` | `surface` | 5.90 | 4.5 | — |
+| `success` | `success-subtle` | 5.20 | 4.5 | Badge の success |
+| `warning` | `surface` | 6.33 | 4.5 | — |
+| `warning` | `warning-subtle` | 5.64 | 4.5 | Badge の warning |
+| `info` | `surface` | 6.59 | 4.5 | — |
+| `info` | `info-subtle` | 5.74 | 4.5 | Badge の info |
+| `border-strong` | `surface` | 4.66 | 3 | 入力欄の枠 |
+| `focus` | `surface` | 6.36 | 3 | フォーカスの輪 |
+| `focus` | `surface-muted` | 5.82 | 3 | ページの背景の上のフォーカスの輪 |
 
 ## 4. 部品の対応
 
@@ -330,6 +362,6 @@ Professional の Full 席は、1日 200 回・1分 10 回まで（2026-12-03 時
 | 項目 | いまの Figma | 決めること |
 |---|---|---|
 | Select・DatePicker・Textarea | 一覧と詳細の select・日付・複数行の欄は、TextField のインスタンスと、部品にしていない枠で代わりに置いている | Phase 4・5 で部品を作ったら、Figma 側も差し替えるか決める |
-| `danger` の hover | 対応するトークンが無いため、Button の danger・hover は色を変えず下線で仮に表している | Phase 4 で `--color-danger-hover` などを足すか決める |
+| `danger` の hover | コードには `--color-danger-hover` を足した（Phase 4）。Figma の Button の danger・hover は、まだ下線で仮に表している | Figma に `color/danger-hover` を足して置き換える |
 | Button の大きさ | 40px の1種類 | タッチ向けに 44px 以上の種類を足すか、Phase 4 で決める |
 | 作っていないフレーム | 一覧の状態（0件・読み込み中・エラー）、詳細の保存中・見つからない、詳細 1024、新規登録 | 必要になったら足す |
