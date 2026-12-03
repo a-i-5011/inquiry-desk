@@ -119,37 +119,36 @@ const assigneeName = (item: InquiryListItem) => item.assignee?.name ?? '未割�
       class="flex flex-col gap-3 md:hidden"
       :aria-label="caption"
     >
+      <!--
+        カード全体を押せるようにするが、リンクの中身は件名だけにする（リンクの名前と見えている文字を一致させるため。
+        WCAG 2.5.3、axe の label-content-name-mismatch）。押せる範囲は a の ::after をカードいっぱいに広げて作る
+      -->
       <li
         v-for="item in items"
         :key="item.id"
+        class="relative flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 hover:bg-surface-muted"
       >
         <a
           :href="hrefOf(item.id)"
-          :aria-labelledby="`card-${item.id}-subject`"
           :aria-describedby="`card-${item.id}-meta`"
-          class="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 hover:bg-surface-muted"
+          class="line-clamp-2 font-bold text-primary underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
           @click="onClick($event, item.id)"
+        >{{ item.subject }}</a>
+        <span
+          :id="`card-${item.id}-meta`"
+          class="flex flex-col gap-2"
         >
-          <span
-            :id="`card-${item.id}-subject`"
-            class="line-clamp-2 font-bold text-primary underline"
-          >{{ item.subject }}</span>
-          <span
-            :id="`card-${item.id}-meta`"
-            class="flex flex-col gap-2"
-          >
-            <span class="flex flex-wrap gap-2">
-              <InquiryStatusBadge :status="item.status" />
-              <InquiryPriorityBadge
-                :priority="item.priority"
-                has-label-prefix
-              />
-            </span>
-            <span class="text-xs text-text-muted">
-              {{ formatDateTime(item.receivedAt) }}・{{ INQUIRY_CATEGORY_LABELS[item.category] }}・{{ assigneeName(item) }}
-            </span>
+          <span class="flex flex-wrap gap-2">
+            <InquiryStatusBadge :status="item.status" />
+            <InquiryPriorityBadge
+              :priority="item.priority"
+              has-label-prefix
+            />
           </span>
-        </a>
+          <span class="text-xs text-text-muted">
+            {{ formatDateTime(item.receivedAt) }}・{{ INQUIRY_CATEGORY_LABELS[item.category] }}・{{ assigneeName(item) }}
+          </span>
+        </span>
       </li>
     </ul>
   </div>

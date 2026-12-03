@@ -143,9 +143,9 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | 2 型・モック API | 完了 | phase2-graphql | [phase2](2026-12-03-phase2-graphql.md) |
 | 3 Figma | 完了 | phase3-figma | [phase3](2026-12-03-phase3-figma.md) |
 | 4 基本部品・一覧 | 完了 | phase4-list | [phase4](2026-12-03-phase4-list.md) |
-| 5 詳細・対応入力 | 完了・コミット待ち | phase5-detail | [phase5](2026-12-03-phase5-detail.md) |
-| Figma の手直し（Phase 5 のあと） | 完了・コミット待ち | figma-fixes | 記録は `docs/local/2026-12-03-figma-fixes.md`（Phase 6 で `design.md` に移す） |
-| 6 Storybook・Figma 並置 | 未着手 | — | — |
+| 5 詳細・対応入力 | 完了 | phase5-detail | [phase5](2026-12-03-phase5-detail.md) |
+| Figma の手直し（Phase 5 のあと） | 完了 | figma-fixes | 記録は `docs/local/2026-12-03-figma-fixes.md`（Phase 6 で `design.md` に移す） |
+| 6 Storybook・Figma 並置 | 完了・コミット待ち | phase6-storybook | [phase6](2026-12-03-phase6-storybook.md) |
 | 7 Vitest | 未着手 | — | — |
 | 8 CI | 未着手 | — | — |
 | 9 README・自己レビュー | 未着手 | — | — |
@@ -173,13 +173,17 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 3 | Figma の Variables の数値は 32 ビットの小数（1.6 が 1.600000023841858 になる）。MCP で読んだら丸める → 対応済み（小数第3位で丸めて読む） | 4 |
 | Phase 4 | 詳細を開く前の一覧の条件を覚える `useState('lastInquiryListQuery')` はまだ無い。一覧の `onOpen` で `route.fullPath` を覚えてから `navigateTo` する → 対応済み（`useLastInquiryListPath`） | 5 |
 | Phase 4 | BaseSelect に `error` が無い。BaseTextarea・BaseDatePicker も無い。BaseTextField と同じ形（`aria-invalid`・`aria-describedby`）で作る → 対応済み（BaseDatePicker はネイティブの date） | 5 |
-| Phase 4 | 部品は `~/…` と `#shared/…` を import している。`.storybook/main.ts` の `viteFinal` で別名を足す。BaseMultiSelect・BaseDialog の開閉とフォーカスは `play` で確かめる。一覧の 0件・読み込み中・エラーは Figma にフレームが無いのでストーリーで見せる | 6 |
+| Phase 4 | → 対応済み（Phase 6）。部品は `~/…` と `#shared/…` を import している。`.storybook/main.ts` の `viteFinal` で別名を足す。BaseMultiSelect・BaseDialog の開閉とフォーカスは `play` で確かめる。一覧の 0件・読み込み中・エラーは Figma にフレームが無いのでストーリーで見せる | 6 |
 | Phase 4 | Figma に `color/danger-hover`（`#8f1c13`）が無く、Button の danger・hover が仮の下線のまま。完了条件「Figma の色がコードと一致」のため Variables に足して置き換える → 対応済み（figma-fixes） | 6 |
-| Phase 5 | 新しい部品（BaseTextarea・BaseDatePicker・InquiryTimeline・InquiryResponseForm）と、足した props（フォームの部品の `id`・`isRequired`、BaseSelect の `error`、BaseEmptyState の `titleTag`）のストーリー。InquiryResponseForm の `play`（必須エラー: 要約の件数・最初のエラーの欄へのフォーカス・`aria-invalid`）と、`serverErrors`・`formError`・`isSaving` のストーリー。日付が絡むストーリーは今日に依存する | 6 |
-| Phase 5 | Figma をコードに揃える（ユーザーの判断）: 375 の詳細のフレームに「対応の入力へ移動」のリンクを足す。入力エラーのフレームは、エラーのときも補足を残してその下にエラーを出す形に直す → リンクと入力エラーは対応済み（figma-fixes）。Select・Textarea・DatePicker の部品が Figma に無い件は残り。並置のストーリーで要るものだけ足し、残りは `design.md` に書く | 6 |
-| Figma の手直し | `docs/local/2026-12-03-figma-fixes.md` の記録を整理して `docs/design.md` に移す。TextField の部品に `error` のプロパティを足したので、並置のストーリーで見る。新しい変数 `color/danger-hover` の並びはユーザーが Figma の画面で `color/danger` の隣へ動かす | 6 |
+| Phase 5 | → 対応済み（Phase 6）。新しい部品（BaseTextarea・BaseDatePicker・InquiryTimeline・InquiryResponseForm）と、足した props（フォームの部品の `id`・`isRequired`、BaseSelect の `error`、BaseEmptyState の `titleTag`）のストーリー。InquiryResponseForm の `play`（必須エラー: 要約の件数・最初のエラーの欄へのフォーカス・`aria-invalid`）と、`serverErrors`・`formError`・`isSaving` のストーリー。日付が絡むストーリーは今日に依存する | 6 |
+| Phase 5 | Figma をコードに揃える（ユーザーの判断）: 375 の詳細のフレームに「対応の入力へ移動」のリンクを足す。入力エラーのフレームは、エラーのときも補足を残してその下にエラーを出す形に直す → リンクと入力エラーは対応済み（figma-fixes）。Select・Textarea・DatePicker などが Figma に無い件は、Figma に足さず `design.md` の「8. Storybook との対応」に扱いを書いた（Phase 6）。並置のストーリーで要るものだけ足し、残りは `design.md` に書く | 6 |
+| Figma の手直し | → 記録の移し替えと TextField の `error` の確認は対応済み（Phase 6）。`docs/local/2026-12-03-figma-fixes.md` の記録を整理して `docs/design.md` に移す。TextField の部品に `error` のプロパティを足したので、並置のストーリーで見る。新しい変数 `color/danger-hover` の並びはユーザーが Figma の画面で `color/danger` の隣へ動かす | 6 |
 | Figma の手直し | `shared/utils/responseValidation.ts` の `isAssigneeRequired`・`isNextActionDateRequired` のテスト（画面の必須の印と入力チェックの条件） | 7 |
 | Phase 5 | `app/utils/responseChanges.ts` の `formatFieldChange` と `useResponseForm`（エラーの順 `RESPONSE_FORM_FIELD_ORDER`、欄を変えるとエラーが消える、完了で日付が空になる、`setServerErrors`）のテスト | 7 |
+| Phase 6 | `npx storybook add @storybook/addon-vitest` で `play` を Vitest から走らせる。a11y も Vitest で走らせ、手で回した一括チェックを置き換える（`preview.ts` の `a11y.test` は今 `todo`）。Pagination の「次へ」と FilterBar の絞り込みの `play` は描く幅が 1280 より狭いと落ちる（管理セッションの確認で、狭いプレビューでは Fail、広げると Pass）。Vitest のブラウザでも viewport の指定どおりの幅で描かれるか確かめる。`themeTokens.ts` の `parseThemeTokens` と `app/stories/dates.ts` もテストの候補 | 7 |
+| Phase 6 | BaseDialog の `play`（開いて閉じる）は、管理セッションのプレビュー（表に出ていないブラウザ）では「閉じたあともう一度開く」手順が Fail だった。手で開く → 閉じる（Esc・`dialog.close()`）→ もう一度開く、はどれも正しく動いた。Phase 6 の環境では Pass。表に出ていないページで待ち時間が延びたためと見ている。Vitest のブラウザで安定して通るか確かめ、落ちるなら待ち方を直す | 7 |
+| Phase 6 | CI で `pnpm build-storybook` も回すか決める（約5秒） | 8 |
+| Phase 6 | README に、Storybook の起動、Design パネルを見るには Figma へのログインが要ること、開発中に新しいストーリーを足したら起動し直すことを書く | 9 |
 | Phase 4 | `app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
 | Phase 4 | 「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
 

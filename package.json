@@ -11,7 +11,9 @@
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "5.3.1",
@@ -28,9 +30,15 @@
     "@graphql-codegen/typescript-resolvers": "^7.0.1",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@nuxt/eslint": "^1.17.0",
+    "@storybook/addon-a11y": "^11.0.1",
+    "@storybook/addon-designs": "^13.0.0",
+    "@storybook/addon-docs": "^11.0.1",
+    "@storybook/vue3-vite": "^11.0.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "6.1.0",
     "eslint": "^10.16.0",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
+    "storybook": "^11.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vue-tsc": "^3.3.14"
