@@ -14,6 +14,9 @@ node_modules
 storybook-static
 coverage
 
+# Local drafts and notes (move to docs/ after cleanup if they should be kept)
+docs/local/
+
 # Secrets (do not commit)
 .env
 .env.*

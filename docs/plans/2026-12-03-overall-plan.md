@@ -107,7 +107,7 @@ docs/plans/                  作業ごとのプラン
 | 0 | — | 準備: 要件定義、全体プラン、`CLAUDE.md`、`.gitignore`（秘密情報の除外を最初のコミットに入れる） | 要件定義と全体プラン |
 | 1 | 〜30分 | 雛形: Nuxt4・TS・Tailwind v4・ESLint。トークンを定義。画面の外枠 | 起動する空のアプリ |
 | 2 | 〜1.5時間 | `shared/` に選択肢・入力チェック・日付の整形。`server/` にダミーデータ、GraphQL のスキーマ・リゾルバ・エンドポイント。codegen と `gqlFetch` を用意する | GraphiQL か curl でクエリと mutation が返る。生成した型で型チェックが通る |
-| 3 | 〜1時間（Phase 2 と並行） | Figma: MCP の対応状況（読み取り・書き込み、必要なプラン）をその日の公式ドキュメントで確かめる。トークン・基本部品・一覧画面のフレームを作る。MCP で書き込めれば Claude が、できなければ開発者が手で作るか Community の UI キットを使う | Figma のファイルとフレームの URL 一覧 |
+| 3 | 〜1時間（Phase 2 と並行） | Figma: MCP の対応状況（読み取り・書き込み、必要なプラン）をその日の公式ドキュメントで確かめる。[ワイヤーフレーム](../design/wireframes.md) をもとに、トークン・基本部品・一覧画面のフレームを作る。MCP で書き込めれば Claude が、できなければ開発者が手で作るか Community の UI キットを使う | Figma のファイルとフレームの URL 一覧 |
 | 4 | 〜1.5時間 | 基本部品を作る。Figma MCP からフレームを読み、部品を1つ（BaseBadge か BaseButton）作る。一覧ページと `useInquiryListQuery`、FilterBar・InquiryTable | URL と連動する一覧 |
 | 5 | 〜1時間 | 詳細ページ、InquiryTimeline、InquiryResponseForm と `useResponseForm`。保存後に元の一覧へ戻す | 対応の保存ができる |
 | 6 | 〜1.5時間 | Storybook 11 を入れ、全コンポーネントのストーリー、サイドバーの3層、`play` 3本、a11y アドオン、designs アドオンで Phase 3 のフレームを並べる | Storybook が起動しチェックが通る |
@@ -134,7 +134,7 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | Phase | 状態 | セッション | プラン |
 |---|---|---|---|
 | 0 準備 | 完了 | 管理セッションで実施 | このファイル |
-| 1 雛形 | 未着手 | — | — |
+| 1 雛形 | 完了 | phase1-scaffold | [phase1](2026-12-03-phase1-scaffold.md) |
 | 2 型・モック API | 未着手 | — | — |
 | 3 Figma | 未着手 | — | — |
 | 4 基本部品・一覧 | 未着手 | — | — |
