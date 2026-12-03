@@ -1,0 +1,28 @@
+# Nuxt
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Node
+node_modules
+*.log
+
+# Storybook / tests
+storybook-static
+coverage
+
+# Secrets (do not commit)
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.figma-token
+
+# OS / editors
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json

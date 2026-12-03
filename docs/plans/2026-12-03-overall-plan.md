@@ -1,0 +1,190 @@
+# 全体の実装プラン
+
+## 概要
+
+[要件定義](../requirements.md) の問い合わせ管理画面を、1日で作る。
+
+- Nuxt4 + TypeScript + Tailwind CSS v4 で、一覧（URL と連動する絞り込み）と詳細・対応入力を作る
+- API は GraphQL のモック（`server/` 上の graphql-yoga）にし、画面側の型はスキーマから生成する。クライアントのキャッシュは持たず `useAsyncData` で取る
+- コンポーネントを3層（トークン → 基本部品 → 組み合わせ）に分け、すべてに Storybook 11 のストーリーを付ける
+- デザインを先に Figma で作り（トークン・基本部品・一覧画面）、Figma MCP から部品を1つ作る。Storybook には Figma のフレームを並べる
+- `play` 関数のインタラクションテスト、a11y チェックを Storybook に入れる
+- Vitest でロジックと `play` を実行し、GitHub Actions で型チェック・lint・テストを回す
+- 作業は下の Phase ごとに別のプラン（`docs/plans/`）を立て、終わったら自己レビューを書く
+
+## 完了条件
+
+- [ ] 一覧で、ページネーション・絞り込み・並び替えが URL のクエリと連動し、リロードや戻るボタンで条件が残る（FR-L01〜L11）
+- [ ] 詳細画面で対応を入力・保存でき、必須の抜けにエラーが出る。保存後、開く前の条件の一覧に戻る（FR-D01〜D09）
+- [ ] 入力チェックが画面とサーバーの両方にあり、同じルールを使っている（4.4）。サーバーの入力チェックのエラーは `addResponse` の `fieldErrors` で返り、画面の欄ごとのエラーに出る
+- [ ] GraphQL のスキーマが `server/graphql/schema.graphql` にあり、画面側のクエリの型が codegen で生成されている（手書きの型や `any` で受けていない）
+- [ ] CI で、生成した型がスキーマとクエリに対して最新であることを確かめている
+- [ ] 基本部品と組み合わせのコンポーネントすべてに Storybook のストーリーがあり、Docs が表示される
+- [ ] Storybook のサイドバーが「トークン / 基本部品 / 組み合わせ」に分かれている
+- [ ] `play` のインタラクションテストが3つ以上あり（Pagination の「次へ」、FilterBar の絞り込み、ResponseForm の必須エラー）、Vitest から実行して通る
+- [ ] Vitest のテスト（一覧のクエリの読み書き、入力チェック、日付の整形）が通る
+- [ ] a11y アドオンで重大な違反がない
+- [ ] Figma にトークン・基本部品（Button・Badge・TextField）・一覧画面のフレームがあり、色と文字サイズがコードのトークンと一致している
+- [ ] Storybook に Figma のフレームが並んで表示されるストーリーが1つ以上ある
+- [ ] （削れる）Figma MCP からコンポーネントを1つ作り、そのやり方と手直しした点が README にある
+- [ ] GitHub Actions で型チェック・lint・テストが走り、通る
+- [ ] `CLAUDE.md`、`docs/plans/`、README の「Claude Code の使い方」の節がある
+- [ ] README に、状態の持ち方（Pinia を入れない理由）、URL を状態の置き場にした理由と戻るボタンの動きが書いてある
+- [ ] 秘密情報を含むファイルがコミットされていない
+- [ ] データはすべてダミーで、実在の人・会社・連絡先を使っていない
+
+## 背景
+
+- Nuxt3 以降・Storybook の運用・Figma を用いた開発を、一通り載せた見本として作る
+- README と `docs/plans/` は、作り方を説明する材料にする
+- 題材は一般的な業務画面にして、ほかの Vue/Nuxt のプロジェクトでも使えるようにする
+- API は当初 REST の3本の予定だったが、GraphQL に変えた（2026-12-03）。スキーマを先に決めて型を生成する進め方と、入力チェックのエラーを結果の型で返す設計を見せるため。その分、時間は30分ほど増える
+
+## 設計の要点
+
+### バージョンと構成の判断
+
+| 項目 | 判断 | 理由 |
+|---|---|---|
+| Nuxt | 4.7 系、`app/` ディレクトリ構成 | 最新の安定版 |
+| Tailwind | v4（`@tailwindcss/vite`）。トークンは `app/assets/css/main.css` の `@theme` | v4 では設定ファイルではなく CSS に置くのが標準。指示書の「Tailwind の設定」はこれに当たる |
+| Storybook | 11 系、`@storybook/vue3-vite` | Nuxt 連携の `@storybook-vue/nuxt` は Storybook 10 まで。designs アドオンの最新版は 11 が要る。最新版を優先し、コンポーネントを Nuxt に依存させない設計で補う |
+| TypeScript | 5.9 系 | `vue-tsc` が TypeScript の JS API に依存するため、7 系（ネイティブ版）は避ける |
+| API | GraphQL。サーバーは `graphql-yoga`（6 系）を Nuxt の `server/api/graphql.ts` に載せる。`graphql` は 16 系か 17 系（yoga の対応範囲で選ぶ） | Nitro（h3）の上でそのまま動き、エンドポイントが1つで済む |
+| 型の生成 | GraphQL Code Generator（`@graphql-codegen/cli` 8 系 + `client-preset` 7 系）。生成物はコミットし、CI で最新か確かめる | クエリから `TypedDocumentNode` を作り、変数と結果に型を付ける。生成物をコミットすると、型チェックの前に生成の手順が要らない |
+| GraphQL のクライアント | ライブラリを入れず、`print()` したクエリを `$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData` | Apollo や urql の正規化キャッシュを入れると、サーバーのデータを二重に持つことになり、Pinia を入れない理由と食い違う |
+| 状態管理 | Pinia なし | 要件定義の「状態の持ち方」のとおり |
+
+### URL と状態
+
+- 一覧のクエリは `useInquiryListQuery()` に集める
+  - 読み: `route.query` → 検証・正規化 → 型の付いた条件（`page`、`perPage`、`status[]`、`category`、`assignee`、`q`、`sort`）
+  - 書き: 条件 → 既定値を除いたクエリ → `router.push`
+  - 条件 → GraphQL の変数（`InquiryFilter`、`InquirySort`、`page`、`perPage`）への変換もここに置く。URL は小文字、enum は大文字
+  - 変換の部分は Vue に依存しない純粋な関数に分け、Vitest で確かめる
+- ページ移動・絞り込み・並び替えは `push` で履歴に積む。戻るボタンで一つ前の条件に戻れる
+- キーワードは入力のたびではなく、「検索」ボタンか Enter で反映する（履歴が1文字ごとに積まれないように）
+- 詳細を開く前の一覧の条件は `useState('lastInquiryListQuery')` に覚えておき、保存後と「一覧へ戻る」でその条件の一覧に移る。直接開いたときは既定の一覧へ
+- サーバーのデータは `useAsyncData` + `gqlFetch` で取り、変数を `watch` の対象にして取り直す
+- 対応の保存は `addResponse` の mutation。`fieldErrors` が空なら一覧へ戻り、空でなければフォームの欄ごとのエラーに渡す
+
+### ディレクトリ
+
+```
+app/
+  assets/css/main.css        トークン（@theme）
+  components/base/           基本部品（業務の言葉を知らない）
+  components/inquiry/        組み合わせ（業務の言葉を持つ）
+  composables/               useInquiryListQuery、useResponseForm、useCurrentStaff
+  graphql/                   画面で使うクエリと mutation（*.graphql か gql タグ）
+  graphql/generated/         codegen の生成物（コミットする。手で編集しない）
+  pages/inquiries/           index.vue、[id].vue、new.vue
+  utils/gqlFetch.ts          TypedDocumentNode を受けて $fetch で送る薄い関数
+shared/                      選択肢の定義・入力チェック・日付の整形（画面とサーバーで共有）
+server/api/graphql.ts        GraphQL のエンドポイント（graphql-yoga）
+server/graphql/              schema.graphql とリゾルバ
+server/utils/                ダミーデータの生成とメモリ上の保存
+codegen.ts                   GraphQL Code Generator の設定
+docs/requirements.md         要件定義
+docs/plans/                  作業ごとのプラン
+```
+
+### コンポーネント
+
+| 層 | コンポーネント | play テスト |
+|---|---|---|
+| トークン | 色・余白・文字サイズの見本（MDX か Story） | — |
+| 基本部品 | BaseButton、BaseTextField、BaseTextarea、BaseSelect、BaseDatePicker、BaseBadge、BasePagination、BaseEmptyState、BaseLoadingState | BasePagination の「次へ」 |
+| 組み合わせ | InquiryFilterBar、InquiryTable、InquiryTimeline、InquiryResponseForm、（InquiryStatusBadge、InquiryPriorityBadge） | FilterBar の絞り込み、ResponseForm の必須エラー |
+
+- 組み合わせの部品も、データは props で受け取り、操作は emit で返す。`useAsyncData` や `useRoute` はページだけが使う
+- Badge は色と文字の両方で状態を伝える
+
+## 手順
+
+| Phase | 時間 | やること | 成果物 |
+|---|---|---|---|
+| 0 | — | 準備: 要件定義、全体プラン、`CLAUDE.md`、`.gitignore`（秘密情報の除外を最初のコミットに入れる） | 要件定義と全体プラン |
+| 1 | 〜30分 | 雛形: Nuxt4・TS・Tailwind v4・ESLint。トークンを定義。画面の外枠 | 起動する空のアプリ |
+| 2 | 〜1.5時間 | `shared/` に選択肢・入力チェック・日付の整形。`server/` にダミーデータ、GraphQL のスキーマ・リゾルバ・エンドポイント。codegen と `gqlFetch` を用意する | GraphiQL か curl でクエリと mutation が返る。生成した型で型チェックが通る |
+| 3 | 〜1時間（Phase 2 と並行） | Figma: MCP の対応状況（読み取り・書き込み、必要なプラン）をその日の公式ドキュメントで確かめる。トークン・基本部品・一覧画面のフレームを作る。MCP で書き込めれば Claude が、できなければ開発者が手で作るか Community の UI キットを使う | Figma のファイルとフレームの URL 一覧 |
+| 4 | 〜1.5時間 | 基本部品を作る。Figma MCP からフレームを読み、部品を1つ（BaseBadge か BaseButton）作る。一覧ページと `useInquiryListQuery`、FilterBar・InquiryTable | URL と連動する一覧 |
+| 5 | 〜1時間 | 詳細ページ、InquiryTimeline、InquiryResponseForm と `useResponseForm`。保存後に元の一覧へ戻す | 対応の保存ができる |
+| 6 | 〜1.5時間 | Storybook 11 を入れ、全コンポーネントのストーリー、サイドバーの3層、`play` 3本、a11y アドオン、designs アドオンで Phase 3 のフレームを並べる | Storybook が起動しチェックが通る |
+| 7 | 〜1時間 | Vitest: ロジックのテストと、Storybook の `play` を Vitest から実行する設定 | `pnpm test` が通る |
+| 8 | 〜45分 | GitHub Actions（codegen の生成物が最新か・typecheck・lint・test）。GitHub の非公開リポジトリ作成と push は、この時点で可否を確認する | CI が通る |
+| 9 | 〜30分 | README（やったこと・つまずいたこと・状態の持ち方・戻るボタンの動き・Claude Code の使い方）。全体の自己レビュー | README |
+| 余裕があれば | — | 新規登録画面、a11y の手直し、スキル（基本部品＋ストーリー＋テスト）、フック（編集後に型チェックと lint）、E2E 1本 | — |
+
+Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書き、終わりにコミットする。
+
+### 進め方（セッションの分け方）
+
+- 全体のプランを立てたセッションを **管理セッション** にする。管理セッションはコードを書かず、次を受け持つ
+  - Phase ごとのセッションを立て、指示（目的・範囲・完了条件・参照する文書）を出す
+  - 各 Phase のセッションの報告を受け、プランの自己レビューと差分を確かめる
+  - このファイルの進捗表と NEXT_ACTION を更新する。Phase をまたぐ判断（削る・順番を変える）をする
+- **Phase のセッション** は、その Phase のプラン（`docs/plans/2026-12-03-phaseN-<題名>.md`）を書いて、実装・検証・自己レビューまで行う。全体のプランは書き換えず、気づいたことは報告に書く
+- Phase は前の Phase の結果に依存するので、基本は1つずつ順に進める。同じフォルダで作業し、Phase の終わりにコミットしてから次を立てる
+- Phase 3（Figma）は Phase 2 と触るものが重ならない（Figma 側の作業と `docs/` の記録だけ）ので、並行して立てる。Figma の接続（ログインや許可）は開発者が行い、アクセストークンはリポジトリに置かない
+- 理由: 管理セッションの会話を短く保ち、全体の判断の経緯を1か所で追えるようにするため。Phase ごとの細部は各セッションとそのプランに残す
+
+### 進捗
+
+| Phase | 状態 | セッション | プラン |
+|---|---|---|---|
+| 0 準備 | 完了 | 管理セッションで実施 | このファイル |
+| 1 雛形 | 未着手 | — | — |
+| 2 型・モック API | 未着手 | — | — |
+| 3 Figma | 未着手 | — | — |
+| 4 基本部品・一覧 | 未着手 | — | — |
+| 5 詳細・対応入力 | 未着手 | — | — |
+| 6 Storybook・Figma 並置 | 未着手 | — | — |
+| 7 Vitest | 未着手 | — | — |
+| 8 CI | 未着手 | — | — |
+| 9 README・自己レビュー | 未着手 | — | — |
+
+### 詰まったときに削る順
+
+1. 新規登録画面
+2. Figma MCP（Phase 3 のフレームは手で作り、Phase 4 の MCP からの部品づくりをやめる。フレームと designs アドオンの並置は残す）
+3. スキルとフック
+4. `play` を Vitest から実行する仕組み（Storybook 上で手で確かめるだけにする）
+
+Storybook のストーリー、Vitest のロジックのテスト、CI は削らない。
+
+## 検証
+
+- 一覧: 条件を変える → リロード → 同じ条件。条件を3回変える → 戻る3回で順に戻る。不正なクエリ（`?page=-1&status=foo`）で既定値に直る
+- 詳細: 2ページ目・絞り込みありの一覧から開く → 対応内容を空で保存 → エラーとフォーカス移動 → 入力して保存 → 元の条件の一覧に戻り、変更が反映されている
+- API: `addResponse` に不正な入力を送ると保存されず `fieldErrors` が返る。存在しない ID の `inquiry` は `null`。範囲外の `page` は直した値が返る。予期しないエラーで内部情報が返らない
+- スキーマを変えると、codegen の生成物と画面側の型チェックで食い違いが分かる
+- キーボードだけで UC-01〜05 を行う
+- `pnpm typecheck`、`pnpm lint`、`pnpm test`、Storybook の a11y パネル、CI の結果
+
+## その日に公式ドキュメントで確かめること
+
+- Storybook 11 の Vitest 連携（`@storybook/addon-vitest`）の設定方法と、Vitest のブラウザモードに要るもの
+- Storybook 11 と `@storybook/addon-designs` 13 の設定
+- `@nuxt/test-utils` の現行の設定（Vitest のプロジェクト分け）
+- graphql-yoga を Nuxt（Nitro / h3）に載せる方法と、本番以外での GraphiQL の出し方
+- GraphQL Code Generator の client preset の現行の設定（Nuxt4 の `app/` 構成、`graphql` のメジャー版との組み合わせ）
+- Figma MCP サーバーの対応状況と設定方法（リモートかデスクトップか、読み取りだけか書き込みもできるか、必要な Figma のプランや席）
+
+## リスク
+
+| リスク | 対策 |
+|---|---|
+| Storybook の Vue3 構成で、Tailwind v4 やパスの別名（`~/`）が効かない | `.storybook/main.ts` の `viteFinal` で Tailwind のプラグインと別名を足す。早めに Phase 6 の頭で確かめる |
+| Vitest のブラウザモードの準備（Playwright のブラウザ）が CI で重い | CI ではブラウザのキャッシュを使う。だめなら `play` は Storybook 上の確認に落とす（削る順の4） |
+| Figma MCP で書き込めない、または今のプランで使えない | フレームは手で作るか UI キットを使う。MCP は読み取り（フレーム → コード）だけ試す。それも使えなければ削る順の2に従う |
+| graphql-yoga・codegen・`graphql` のメジャー版の組み合わせが合わない | `graphql` を 16 系に下げる。それでも合わなければ codegen をやめず、yoga の代わりに `graphql` の `execute` を h3 のハンドラから直接呼ぶ |
+| 時間が足りない | 削る順に従う。README は最後の30分を必ず確保する |
+
+## 自己レビュー
+
+（作業後に記入）
+
+## NEXT_ACTION
+
+（作業後に記入）
