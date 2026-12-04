@@ -7,3 +7,7 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3-vite@11.0.1'
   - '@storybook/vue3@11.0.1'
   - storybook@11.0.1
+overrides:
+  # @mapbox/node-pre-gyp (nuxt > nitropack > @vercel/nft) pins tar@^7, which has high-severity advisories fixed only in tar@8.0.2+.
+  # Remove this override once node-pre-gyp or nuxt depends on a fixed tar.
+  tar: ^8.0.2

@@ -2,6 +2,7 @@
   "name": "inquiry-desk",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
