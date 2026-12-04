@@ -120,6 +120,7 @@ docs/plans/                  作業ごとのプラン
 | 8 | 〜45分 | GitHub Actions（codegen の生成物と `docs/data-model.md` が最新か・typecheck・lint・test）。GitHub の非公開リポジトリ作成と push は、この時点で可否を確認する | CI が通る |
 | 9 | 〜30分＋データ構造の文書に〜45分 | README（やったこと・つまずいたこと・状態の持ち方・戻るボタンの動き・Claude Code の使い方）。データ構造の文書: `schema.graphql` の型・項目・enum の値に説明（`"""`）を書き、`pnpm docs:schema` で `docs/data-model.md`（ER 図・項目の表・enum の値と表示名の対応表。表示名は `shared/utils/options.ts` から読む）を生成する。`requirements.md` の 5・6 章に、要件定義のときの草案で、今の正は `data-model.md` だと書く。全体の自己レビュー | README、`docs/data-model.md` |
 | 機能の追加（Phase 9 のあと） | — | 一通りの実装が済んでから、機能の追加として行う。新規登録画面（FR-N01〜N03。対応入力のフォーム部品を使い回す）、担当者の欄を入力で絞れる BaseCombobox（Phase 4 の提案。約1時間）。それぞれ Phase と同じく、プランを書いて別のセッションで行う | 新規登録画面、BaseCombobox |
+| デプロイ（任意。余裕があれば） | — | GitHub Actions からのデプロイを試す。アプリは Cloudflare（Nitro の Cloudflare 向けのプリセット。モックの GraphQL ごとサーバーで動かす）、Storybook は GitHub Pages（`build-storybook` の静的なファイル）。プランで確かめること: 公開してよい範囲（データはすべてダミーだが、ページは誰でも見られる）、非公開のリポジトリから Pages を出せるプランか（出せなければ Storybook も Cloudflare に置くか、リポジトリを公開にするかを決める）、Cloudflare の API トークンは GitHub の Secrets に置きコミットしない、モックのデータはメモリに持つので保存した対応はインスタンスごとに消える、`CLAUDE.md` の「入れないもの（バックエンドやインフラ）」の書き換え | アプリと Storybook の URL、デプロイのワークフロー |
 | 余裕があれば | — | a11y の手直し、スキル（基本部品＋ストーリー＋テスト）、フック（編集後に型チェックと lint）、E2E 1本 | — |
 
 Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書き、終わりにコミットする。
@@ -147,10 +148,11 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | 5 詳細・対応入力 | 完了 | phase5-detail | [phase5](2026-12-03-phase5-detail.md) |
 | Figma の手直し（Phase 5 のあと） | 完了 | figma-fixes | 記録は `docs/local/2026-12-03-figma-fixes.md`（Phase 6 で `design.md` に移す） |
 | 6 Storybook・Figma 並置 | 完了 | phase6-storybook | [phase6](2026-12-03-phase6-storybook.md) |
-| 7 Vitest | 完了・コミット待ち | phase7-vitest | [phase7](2026-12-03-phase7-vitest.md) |
-| 8 CI | 未着手 | — | — |
+| 7 Vitest | 完了 | phase7-vitest | [phase7](2026-12-03-phase7-vitest.md) |
+| 8 CI | 完了 | phase8-ci | [phase8](2026-12-04-phase8-ci.md) |
 | 9 README・自己レビュー | 未着手 | — | — |
 | 機能の追加（新規登録・BaseCombobox） | 未着手 | — | — |
+| デプロイ（任意） | 未着手 | — | — |
 
 ### 詰まったときに削る順
 
@@ -183,12 +185,15 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 5 | → 対応済み（Phase 7）。`app/utils/responseChanges.ts` の `formatFieldChange` と `useResponseForm`（エラーの順 `RESPONSE_FORM_FIELD_ORDER`、欄を変えるとエラーが消える、完了で日付が空になる、`setServerErrors`）のテスト | 7 |
 | Phase 6 | → 対応済み（Phase 7）。`npx storybook add @storybook/addon-vitest` で `play` を Vitest から走らせる。a11y も Vitest で走らせ、手で回した一括チェックを置き換える（`preview.ts` の `a11y.test` は今 `todo`）。Pagination の「次へ」と FilterBar の絞り込みの `play` は描く幅が 1280 より狭いと落ちる（管理セッションの確認で、狭いプレビューでは Fail、広げると Pass）。Vitest のブラウザでも viewport の指定どおりの幅で描かれるか確かめる。`themeTokens.ts` の `parseThemeTokens` と `app/stories/dates.ts` もテストの候補 | 7 |
 | Phase 6 | → 対応済み（Phase 7）。原因は待ち方ではなく部品にあった（close のイベントが遅れて届き、その前に開く操作をすると開けない・開き直したものを閉じる）。BaseDialog を `open` 属性の変化（MutationObserver）で閉じたことを知る形に直し、`play` を20回続けて通した。BaseDialog の `play`（開いて閉じる）は、管理セッションのプレビュー（表に出ていないブラウザ）では「閉じたあともう一度開く」手順が Fail だった。手で開く → 閉じる（Esc・`dialog.close()`）→ もう一度開く、はどれも正しく動いた。Phase 6 の環境では Pass。表に出ていないページで待ち時間が延びたためと見ている。Vitest のブラウザで安定して通るか確かめ、落ちるなら待ち方を直す | 7 |
-| Phase 6 | CI で `pnpm build-storybook` も回すか決める（約5秒） | 8 |
-| Phase 7 | CI の手順: `pnpm install --frozen-lockfile` → `pnpm exec playwright install --with-deps chromium` → `pnpm test`。ブラウザは `~/.cache/ms-playwright` に入るので `playwright` の版（1.65.2）をキーにキャッシュする。a11y の違反でも落ちる（`a11y.test: 'error'`）。Linux での実行は未確認 | 8 |
+| Phase 6 | → 対応済み（Phase 8）。CI で `pnpm build-storybook` も回す（約5秒） | 8 |
+| Phase 7 | → 対応済み（Phase 8）。CI の手順: `pnpm install --frozen-lockfile` → `pnpm exec playwright install --with-deps chromium` → `pnpm test`。ブラウザは `~/.cache/ms-playwright` に入るので `playwright` の版（1.65.2）をキーにキャッシュする。a11y の違反でも落ちる（`a11y.test: 'error'`）。Linux（GitHub Actions）でも 201 件が通った | 8 |
 | Phase 7 | README に、`pnpm test`・Playwright のブラウザの用意（`pnpm exec playwright install chromium`）、出ても害の無い警告（`react` を `optimizeDeps.include` で解けない）の理由を書く | 9 |
 | Phase 6 | README に、Storybook の起動、Design パネルを見るには Figma へのログインが要ること、開発中に新しいストーリーを足したら起動し直すことを書く | 9 |
 | Phase 4 | → 対応済み（Phase 7）。`app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
 | Phase 4 | 「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
+| Phase 8 | `docs/data-model.md` の生成を作ったら、`ci.yml` の codegen の確認と同じ形（生成 → `git status --porcelain -- docs/data-model.md`）のステップを Check のジョブに足す | 9 |
+| Phase 8 | README に、CI で走るもの（`ci.yml` の Check と Audit の2つのジョブ）、ローカルで同じことを確かめる順（`pnpm codegen` → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build-storybook`）、`pnpm-workspace.yaml` の `tar` の override の理由と外す目安を書く | 9 |
+| Phase 8 | `nuxt build` を CI で回すか決める（Phase 8 では入れていない。override のあとも手元では通る）。デプロイのワークフローと一緒に決める | デプロイ |
 
 
 ## 検証
