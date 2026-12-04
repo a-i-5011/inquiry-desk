@@ -26,7 +26,7 @@ Nuxt4 のアプリに、Storybook によるデザインシステムの運用、F
 - Tailwind CSS v4（トークンは CSS の `@theme` に置く）
 - GraphQL: graphql-yoga（サーバー）、GraphQL Code Generator の client preset（型の生成）。クライアントのライブラリは入れない
 - Storybook 11（`@storybook/vue3-vite`）: CSF3、Controls、自動 Docs、`play` 関数、a11y アドオン、designs アドオン（Figma）
-- Vitest（+ `@nuxt/test-utils`）。Storybook の `play` も Vitest から実行する
+- Vitest。ロジックのテストは Node の環境で動かし（`~`・`#shared` の別名だけを足す）、Storybook のストーリーと `play`・a11y のチェックは `@storybook/addon-vitest` で Vitest のブラウザモード（Playwright の Chromium）から実行する。Nuxt の環境が要るテスト（`useRoute` を使う composable やページ）を書くときに `@nuxt/test-utils` を足す
 - GitHub Actions: push のたびに型チェック・lint・テスト
 - 入れないもの: Pinia、Apollo や urql などの GraphQL クライアント、E2E（Playwright）、バックエンドやインフラ
 

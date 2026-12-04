@@ -22,8 +22,8 @@ const preview: Preview = {
     controls: { expanded: true },
     viewport: { options: viewports },
     a11y: {
-      // Vitest から走らせたとき（Phase 7）の扱い。UI では常にパネルに結果が出る
-      test: 'todo',
+      // Vitest から走らせたとき（pnpm test:storybook）に、違反があればテストを落とす。UI では常にパネルに結果が出る
+      test: 'error',
     },
   },
 }

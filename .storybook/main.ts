@@ -11,8 +11,8 @@ const fromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, import.me
 
 export default defineMain({
   framework: '@storybook/vue3-vite',
-  stories: ['../app/**/*.mdx', '../app/**/*.stories.ts'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-designs'],
+  stories: ['../app/**/*.stories.ts'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-designs', '@storybook/addon-vitest'],
   // サイドバーの並び: トークン → 基本部品 → 組み合わせ（Figma のページ 00 Tokens / 10 Components / 20 Screens と同じ順）
   storySorts: [{ order: ['トークン', '基本部品', '組み合わせ'] }],
   viteFinal(config) {

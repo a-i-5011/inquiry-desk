@@ -4,7 +4,7 @@
  * 開いたら見出しにフォーカスを移し、閉じたら開く前にフォーカスのあった要素へ戻す。
  * Esc と閉じるボタンで update:open(false) を返す。
  */
-import { nextTick, onBeforeUnmount, useId, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import BaseButton from './BaseButton.vue'
 
 const { title, closeLabel = '閉じる' } = defineProps<{
@@ -33,13 +33,33 @@ watch(isOpen, async (value) => {
   }
 })
 
-function onClose() {
+/**
+ * ブラウザかこの部品が dialog を閉じたときの処理。
+ * close のイベントは閉じたあとのタスクで遅れて届き、その間に開く操作をすると開けない・開き直したものを閉じる、が起きる。
+ * そのため close のイベントではなく open 属性の変化（MutationObserver。同じタスクのうちに届く）で閉じたことを知る
+ */
+function onClosed() {
   isOpen.value = false
   opener?.focus()
   opener = null
 }
 
+let observer: MutationObserver | null = null
+
+onMounted(() => {
+  const element = dialog.value
+  if (!element) return
+  let wasOpen = element.open
+  observer = new MutationObserver(() => {
+    // 閉じて同じタスクのうちに開き直したときは、閉じたことにしない
+    if (wasOpen && !element.open) onClosed()
+    wasOpen = element.open
+  })
+  observer.observe(element, { attributes: true, attributeFilter: ['open'] })
+})
+
 onBeforeUnmount(() => {
+  observer?.disconnect()
   if (dialog.value?.open) dialog.value.close()
 })
 </script>
@@ -49,7 +69,6 @@ onBeforeUnmount(() => {
     ref="dialog"
     :aria-labelledby="titleId"
     class="m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-text backdrop:bg-text/40"
-    @close="onClose"
   >
     <div class="flex h-full flex-col">
       <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-2">

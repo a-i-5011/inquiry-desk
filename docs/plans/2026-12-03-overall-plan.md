@@ -57,6 +57,7 @@
 | 型の生成 | GraphQL Code Generator（`@graphql-codegen/cli` 8 系 + `client-preset` 7 系）。生成物はコミットし、CI で最新か確かめる | クエリから `TypedDocumentNode` を作り、変数と結果に型を付ける。生成物をコミットすると、型チェックの前に生成の手順が要らない |
 | GraphQL のクライアント | ライブラリを入れず、codegen が作る `TypedDocumentString`（`documentMode: 'string'`）を `$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData`。Phase 2 で `print()` 案から変えた（画面のバンドルに `graphql` 本体を入れないため） | Apollo や urql の正規化キャッシュを入れると、サーバーのデータを二重に持つことになり、Pinia を入れない理由と食い違う |
 | 状態管理 | Pinia なし | 要件定義の「状態の持ち方」のとおり |
+| テスト | Vitest 5。`unit`（Node の環境）と `storybook`（`@storybook/addon-vitest`、ブラウザモード・Playwright の Chromium）の2つのプロジェクト。`@nuxt/test-utils` は入れていない（Phase 7 で決めた） | テストするコードは明示の import と純粋な関数だけで書いてあり、Nuxt の環境は要らない。Nuxt の環境は起動が遅く依存も増える。`useRoute` を使う composable やページのテストを書くときに足す |
 
 ### URL と状態
 
@@ -145,8 +146,8 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | 4 基本部品・一覧 | 完了 | phase4-list | [phase4](2026-12-03-phase4-list.md) |
 | 5 詳細・対応入力 | 完了 | phase5-detail | [phase5](2026-12-03-phase5-detail.md) |
 | Figma の手直し（Phase 5 のあと） | 完了 | figma-fixes | 記録は `docs/local/2026-12-03-figma-fixes.md`（Phase 6 で `design.md` に移す） |
-| 6 Storybook・Figma 並置 | 完了・コミット待ち | phase6-storybook | [phase6](2026-12-03-phase6-storybook.md) |
-| 7 Vitest | 未着手 | — | — |
+| 6 Storybook・Figma 並置 | 完了 | phase6-storybook | [phase6](2026-12-03-phase6-storybook.md) |
+| 7 Vitest | 完了・コミット待ち | phase7-vitest | [phase7](2026-12-03-phase7-vitest.md) |
 | 8 CI | 未着手 | — | — |
 | 9 README・自己レビュー | 未着手 | — | — |
 | 機能の追加（新規登録・BaseCombobox） | 未着手 | — | — |
@@ -178,13 +179,15 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 5 | → 対応済み（Phase 6）。新しい部品（BaseTextarea・BaseDatePicker・InquiryTimeline・InquiryResponseForm）と、足した props（フォームの部品の `id`・`isRequired`、BaseSelect の `error`、BaseEmptyState の `titleTag`）のストーリー。InquiryResponseForm の `play`（必須エラー: 要約の件数・最初のエラーの欄へのフォーカス・`aria-invalid`）と、`serverErrors`・`formError`・`isSaving` のストーリー。日付が絡むストーリーは今日に依存する | 6 |
 | Phase 5 | Figma をコードに揃える（ユーザーの判断）: 375 の詳細のフレームに「対応の入力へ移動」のリンクを足す。入力エラーのフレームは、エラーのときも補足を残してその下にエラーを出す形に直す → リンクと入力エラーは対応済み（figma-fixes）。Select・Textarea・DatePicker などが Figma に無い件は、Figma に足さず `design.md` の「8. Storybook との対応」に扱いを書いた（Phase 6）。並置のストーリーで要るものだけ足し、残りは `design.md` に書く | 6 |
 | Figma の手直し | → 記録の移し替えと TextField の `error` の確認は対応済み（Phase 6）。`docs/local/2026-12-03-figma-fixes.md` の記録を整理して `docs/design.md` に移す。TextField の部品に `error` のプロパティを足したので、並置のストーリーで見る。新しい変数 `color/danger-hover` の並びはユーザーが Figma の画面で `color/danger` の隣へ動かす | 6 |
-| Figma の手直し | `shared/utils/responseValidation.ts` の `isAssigneeRequired`・`isNextActionDateRequired` のテスト（画面の必須の印と入力チェックの条件） | 7 |
-| Phase 5 | `app/utils/responseChanges.ts` の `formatFieldChange` と `useResponseForm`（エラーの順 `RESPONSE_FORM_FIELD_ORDER`、欄を変えるとエラーが消える、完了で日付が空になる、`setServerErrors`）のテスト | 7 |
-| Phase 6 | `npx storybook add @storybook/addon-vitest` で `play` を Vitest から走らせる。a11y も Vitest で走らせ、手で回した一括チェックを置き換える（`preview.ts` の `a11y.test` は今 `todo`）。Pagination の「次へ」と FilterBar の絞り込みの `play` は描く幅が 1280 より狭いと落ちる（管理セッションの確認で、狭いプレビューでは Fail、広げると Pass）。Vitest のブラウザでも viewport の指定どおりの幅で描かれるか確かめる。`themeTokens.ts` の `parseThemeTokens` と `app/stories/dates.ts` もテストの候補 | 7 |
-| Phase 6 | BaseDialog の `play`（開いて閉じる）は、管理セッションのプレビュー（表に出ていないブラウザ）では「閉じたあともう一度開く」手順が Fail だった。手で開く → 閉じる（Esc・`dialog.close()`）→ もう一度開く、はどれも正しく動いた。Phase 6 の環境では Pass。表に出ていないページで待ち時間が延びたためと見ている。Vitest のブラウザで安定して通るか確かめ、落ちるなら待ち方を直す | 7 |
+| Figma の手直し | → 対応済み（Phase 7）。`shared/utils/responseValidation.ts` の `isAssigneeRequired`・`isNextActionDateRequired` のテスト（画面の必須の印と入力チェックの条件） | 7 |
+| Phase 5 | → 対応済み（Phase 7）。`app/utils/responseChanges.ts` の `formatFieldChange` と `useResponseForm`（エラーの順 `RESPONSE_FORM_FIELD_ORDER`、欄を変えるとエラーが消える、完了で日付が空になる、`setServerErrors`）のテスト | 7 |
+| Phase 6 | → 対応済み（Phase 7）。`npx storybook add @storybook/addon-vitest` で `play` を Vitest から走らせる。a11y も Vitest で走らせ、手で回した一括チェックを置き換える（`preview.ts` の `a11y.test` は今 `todo`）。Pagination の「次へ」と FilterBar の絞り込みの `play` は描く幅が 1280 より狭いと落ちる（管理セッションの確認で、狭いプレビューでは Fail、広げると Pass）。Vitest のブラウザでも viewport の指定どおりの幅で描かれるか確かめる。`themeTokens.ts` の `parseThemeTokens` と `app/stories/dates.ts` もテストの候補 | 7 |
+| Phase 6 | → 対応済み（Phase 7）。原因は待ち方ではなく部品にあった（close のイベントが遅れて届き、その前に開く操作をすると開けない・開き直したものを閉じる）。BaseDialog を `open` 属性の変化（MutationObserver）で閉じたことを知る形に直し、`play` を20回続けて通した。BaseDialog の `play`（開いて閉じる）は、管理セッションのプレビュー（表に出ていないブラウザ）では「閉じたあともう一度開く」手順が Fail だった。手で開く → 閉じる（Esc・`dialog.close()`）→ もう一度開く、はどれも正しく動いた。Phase 6 の環境では Pass。表に出ていないページで待ち時間が延びたためと見ている。Vitest のブラウザで安定して通るか確かめ、落ちるなら待ち方を直す | 7 |
 | Phase 6 | CI で `pnpm build-storybook` も回すか決める（約5秒） | 8 |
+| Phase 7 | CI の手順: `pnpm install --frozen-lockfile` → `pnpm exec playwright install --with-deps chromium` → `pnpm test`。ブラウザは `~/.cache/ms-playwright` に入るので `playwright` の版（1.65.2）をキーにキャッシュする。a11y の違反でも落ちる（`a11y.test: 'error'`）。Linux での実行は未確認 | 8 |
+| Phase 7 | README に、`pnpm test`・Playwright のブラウザの用意（`pnpm exec playwright install chromium`）、出ても害の無い警告（`react` を `optimizeDeps.include` で解けない）の理由を書く | 9 |
 | Phase 6 | README に、Storybook の起動、Design パネルを見るには Figma へのログインが要ること、開発中に新しいストーリーを足したら起動し直すことを書く | 9 |
-| Phase 4 | `app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
+| Phase 4 | → 対応済み（Phase 7）。`app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
 | Phase 4 | 「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
 
 
@@ -203,7 +206,7 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 
 - Storybook 11 の Vitest 連携（`@storybook/addon-vitest`）の設定方法と、Vitest のブラウザモードに要るもの
 - Storybook 11 と `@storybook/addon-designs` 13 の設定
-- `@nuxt/test-utils` の現行の設定（Vitest のプロジェクト分け）
+- `@nuxt/test-utils` の現行の設定（Vitest のプロジェクト分け）→ Phase 7 で入れないと決めた
 - graphql-yoga を Nuxt（Nitro / h3）に載せる方法と、本番以外での GraphiQL の出し方
 - GraphQL Code Generator の client preset の現行の設定（Nuxt4 の `app/` 構成、`graphql` のメジャー版との組み合わせ）
 - Figma MCP サーバーの対応状況と設定方法（リモートかデスクトップか、読み取りだけか書き込みもできるか、必要な Figma のプランや席）

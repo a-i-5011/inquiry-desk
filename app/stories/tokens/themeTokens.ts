@@ -12,7 +12,7 @@ export interface ThemeToken {
 
 /** `@theme { ... }` の中身から、`--名前: 値;` を順に取り出す。`initial` で消している行は除く */
 export function parseThemeTokens(css: string): ThemeToken[] {
-  const block = /@theme\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? ''
+  const block = /@theme\s*\{([\s\S]*?)\n}/.exec(css)?.[1] ?? ''
   const withoutComments = block.replace(/\/\*[\s\S]*?\*\//g, '')
   const tokens: ThemeToken[] = []
   for (const match of withoutComments.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
