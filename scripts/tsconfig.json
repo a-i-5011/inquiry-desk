@@ -1,0 +1,9 @@
+{
+  "extends": "../.nuxt/tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // node:fs などの型。scripts/ はアプリに入らず Node で直接走らせるので、ここだけで足す
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"]
+}

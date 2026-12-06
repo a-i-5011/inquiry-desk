@@ -4,34 +4,49 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** 対応の入力。保存すると問い合わせの対応状況・優先度・担当者・次の対応日も、この値に更新する */
 export type AddResponseInput = {
+  /** 対応後の担当スタッフの ID。未対応以外では必須 */
   assigneeId?: string | number | null | undefined;
+  /** 対応内容。前後の空白を除いて 1〜2000 文字 */
   content: string;
-  /** YYYY-MM-DD */
+  /** 次の対応日（YYYY-MM-DD、今日以降）。対応中・回答待ちでは必須、完了では空にする */
   nextActionDate?: string | null | undefined;
+  /** 対応後の優先度 */
   priority: Priority;
+  /** 対応後の対応状況 */
   status: InquiryStatus;
 };
 
-/** 受付経路（Web フォーム・メール・電話） */
+/** 問い合わせを受け付けた経路 */
 export type Channel =
+  /** 問い合わせ窓口へのメール */
   | 'EMAIL'
+  /** 電話で受けたもの。受けたスタッフが内容を書き起こす */
   | 'PHONE'
+  /** Web サイトの問い合わせフォーム */
   | 'WEB';
 
-/** 種別（製品について・料金と契約・不具合・その他） */
+/** 問い合わせの種別 */
 export type InquiryCategory =
+  /** 請求・支払い・契約の手続き */
   | 'BILLING'
+  /** 製品が期待どおりに動かないという報告 */
   | 'BUG'
+  /** 上のどれにも当たらないもの */
   | 'OTHER'
+  /** 製品の使い方や仕様についての質問 */
   | 'PRODUCT';
 
+/** 一覧の絞り込みの条件。指定した条件はすべて満たすもの（AND）を返す */
 export type InquiryFilter = {
+  /** 担当スタッフの ID。未指定なら絞り込まない */
   assigneeId?: string | number | null | undefined;
+  /** 種別。未指定なら絞り込まない */
   category?: InquiryCategory | null | undefined;
   /** 件名・本文・顧客名・会社名の部分一致。前後の空白を除き、100文字を超えた分は切り捨てる */
   keyword?: string | null | undefined;
-  /** 空または未指定なら絞り込まない */
+  /** 対応状況。複数を指定するとどれかに当たるもの。空または未指定なら絞り込まない */
   statuses?: Array<InquiryStatus> | null | undefined;
   /** true で担当者が未設定のものだけ。assigneeId と同時には指定できない */
   unassigned?: boolean | null | undefined;
@@ -39,22 +54,31 @@ export type InquiryFilter = {
 
 /** 一覧の並び替え */
 export type InquirySort =
-  /** 優先度の高い順。同じ優先度の中は受付日の新しい順 */
+  /** 優先度の高い順。同じ優先度の中は受付日時の新しい順 */
   | 'PRIORITY_DESC'
+  /** 受付日時の古い順 */
   | 'RECEIVED_AT_ASC'
+  /** 受付日時の新しい順（既定） */
   | 'RECEIVED_AT_DESC';
 
-/** 対応状況（未対応・対応中・回答待ち・完了） */
+/** 問い合わせの対応状況 */
 export type InquiryStatus =
+  /** 担当者が対応している。担当者と次の対応日が要る */
   | 'IN_PROGRESS'
+  /** 受け付けたまま、まだ対応していない。担当者がいなくてもよい */
   | 'NEW'
+  /** 対応を終えた。次の対応日は持たない */
   | 'RESOLVED'
+  /** 顧客の返事を待っている。担当者と次の対応日が要る */
   | 'WAITING';
 
-/** 優先度 */
+/** 対応の優先度 */
 export type Priority =
+  /** ほかより先に対応する */
   | 'HIGH'
+  /** 急がない */
   | 'LOW'
+  /** 通常の順で対応する */
   | 'MEDIUM';
 
 export type AddResponseMutationVariables = Exact<{

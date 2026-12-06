@@ -42,6 +42,16 @@ jobs:
             exit 1
           fi
 
+      - name: Check docs/data-model.md is up to date
+        run: |
+          pnpm docs:schema
+          if [ -n "$(git status --porcelain -- docs/data-model.md)" ]; then
+            echo "::error::docs/data-model.md is out of date. Run 'pnpm docs:schema' and commit the result."
+            git status --porcelain -- docs/data-model.md
+            git diff -- docs/data-model.md
+            exit 1
+          fi
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -89,5 +99,7 @@ jobs:
           node-version: 24
 
       # Reads only the lockfile; no install needed.
+      # This job can fail without any code change when a new advisory is published for a dependency.
+      # Fix it by upgrading the dependency, or by raising it in "overrides" in pnpm-workspace.yaml.
       - name: Audit (high and above)
         run: pnpm audit --prod --audit-level=high

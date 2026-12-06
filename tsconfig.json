@@ -6,6 +6,7 @@
     { "path": "./.nuxt/tsconfig.shared.json" },
     { "path": "./.nuxt/tsconfig.node.json" },
     { "path": "./.storybook/tsconfig.json" },
-    { "path": "./test/tsconfig.json" }
+    { "path": "./test/tsconfig.json" },
+    { "path": "./scripts/tsconfig.json" }
   ]
 }
