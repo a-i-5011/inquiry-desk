@@ -240,8 +240,8 @@
 | Storybook に Figma のフレームが並ぶストーリー | [x] | 記録: Phase 6（Button・TextField・一覧 1280 で Design パネルを確かめた） |
 | （削れる）Figma MCP から部品を作り、やり方と手直しを README に | [ ] | やり方は `docs/design.md` の「Figma MCP の使い方」にある。手直しした点の表は、BaseBadge を作ったときの実装の記録なので、ユーザーの方針で文書から外した（記録は Phase 4 のプランにある）。削れる条件なので削った扱い |
 | GitHub Actions で型チェック・lint・テストが走り通る | [x] | `main` の CI が success（1分38秒）。今回足したステップを含む実行は、push のあとに確かめる |
-| `CLAUDE.md`・`docs/plans/`・README の「Claude Code の使い方」 | [x] | 3つともある。「Claude Code の使い方」は README を分けたので `docs/development.md` にあり、README からリンクしている |
-| README の状態の持ち方・URL の理由・戻るボタン | [x] | `docs/development.md` の「設計の理由」（URL に置く理由、履歴の積み方、Pinia と GraphQL のクライアントを入れない理由）。状態の置き場所の表は `CLAUDE.md`、戻ったときの振る舞いは要件定義の FR-L06〜L09・FR-D05・D06・D09 |
+| `CLAUDE.md`・`docs/plans/`・README の「Claude Code の使い方」 | [x] | 3つともある。`docs/development.md` を消したあとの今の置き場所: README の「開発するとき」にプランの置き場所の一文、`docs/plans/README.md` にプランの書き方とセッションの分け方（受け入れのときに管理セッションが直した） |
+| README の状態の持ち方・URL の理由・戻るボタン | [x] | `docs/development.md` を消したあとの今の置き場所: URL に置く理由と履歴の積み方は `useInquiryListQuery.ts`・`InquiryFilterBar.vue` のコメント、Pinia と GraphQL のクライアントを入れない理由は `CLAUDE.md` の「決めたこと」（受け入れのときに管理セッションが直した）。状態の置き場所の表は `CLAUDE.md`、戻ったときの振る舞いは要件定義の FR-L06〜L09・FR-D05・D06・D09 |
 | 秘密情報がコミットされていない | [x] | このセッション: `git ls-files` と全履歴のファイル名に `.env`・`settings.local`・`figma-token` が無い。今回の変更にも秘密情報は無い |
 | データはすべてダミー | [x] | このセッション: `seed.ts` のメールは `example.com`・`example.net`・`example.org`、電話は `000-0000-` で始まる。氏名・会社名は作った組み合わせ（記録: Phase 2） |
 
@@ -274,7 +274,7 @@
 
 ### 変えたファイル
 
-- 新規: `README.md`、`docs/development.md`、`docs/data-model.md`（生成物）、`scripts/data-model/render.ts`・`generate.ts`、`scripts/tsconfig.json`、`test/unit/scripts/dataModel.test.ts`、このプラン
+- 新規: `README.md`、`docs/data-model.md`（生成物）、`docs/plans/README.md`、`.claude/rules/` の3ファイル、`scripts/data-model/render.ts`・`generate.ts`、`scripts/tsconfig.json`、`test/unit/scripts/dataModel.test.ts`、このプラン
 - 変更: `server/graphql/schema.graphql`、`app/graphql/generated/graphql.ts`・`server/graphql/generated/resolvers-types.ts`（codegen）、`.github/workflows/ci.yml`、`docs/requirements.md`、`docs/design.md`、`package.json`、`pnpm-lock.yaml`、`tsconfig.json`
 
 ## NEXT_ACTION
@@ -331,12 +331,12 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 - 新規登録（`createInquiry`）や BaseCombobox でスキーマを変えたら、新しい型・項目・引数・enum の値にも説明を書く。説明が無いと `pnpm docs:schema` と CI が落ちる
 - enum を足したら、`shared/utils/options.ts` に表示名を足し、`scripts/data-model/generate.ts` の `ENUM_LABELS` にも足す
-- 新規登録の画面ができたら、`docs/development.md` の「画面」の表と、`Channel` の `PHONE` の説明（電話で受けたものを手で登録する）を見直す
+- 新規登録の画面ができたら、`CLAUDE.md` の「画面」の表と、`Channel` の `PHONE` の説明（電話で受けたものを手で登録する）を見直す
 
 ### デプロイへの申し送り
 
 - README の「動かし方」は手元の開発だけ。デプロイしたら、アプリと Storybook の URL、メモリのデータがインスタンスごとに消えることを README に足す
-- Storybook を公開すると、Design パネルは見る人の Figma のログインが要る（`docs/development.md` の Storybook の節）。公開先で見せるなら、そのことを公開ページにも書く
+- Storybook を公開すると、Design パネルは見る人の Figma のログインが要る（`app/stories/figma.ts` のコメントと `docs/design.md`）。公開先で見せるなら、そのことを公開ページにも書く
 - `nuxt build` を CI で回すかは、デプロイのワークフローと一緒に決める（全体プランの申し送りのまま）
 
 ### 確かめていないこと

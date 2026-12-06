@@ -14,26 +14,28 @@
 
 ## 完了条件
 
-- [ ] 一覧で、ページネーション・絞り込み・並び替えが URL のクエリと連動し、リロードや戻るボタンで条件が残る（FR-L01〜L11）
-- [ ] 詳細画面で対応を入力・保存でき、必須の抜けにエラーが出る。保存後、開く前の条件の一覧に戻る（FR-D01〜D09）
-- [ ] 一覧と詳細が 1280・1024・768・375 の幅で Figma のフレームどおりに並び、崩れない。375 の絞り込みの画面でフォーカスが行き来する（FR-R01〜R07）
-- [ ] 入力チェックが画面とサーバーの両方にあり、同じルールを使っている（4.4）。サーバーの入力チェックのエラーは `addResponse` の `fieldErrors` で返り、画面の欄ごとのエラーに出る
-- [ ] GraphQL のスキーマが `server/graphql/schema.graphql` にあり、画面側のクエリの型が codegen で生成されている（手書きの型や `any` で受けていない）
-- [ ] CI で、生成した型がスキーマとクエリに対して最新であることを確かめている
-- [ ] （削れる）`docs/data-model.md` が `schema.graphql` の説明から生成されていて、ER 図・型ごとの項目の表・enum の値と表示名の対応表がある。CI で最新か確かめている
-- [ ] 基本部品と組み合わせのコンポーネントすべてに Storybook のストーリーがあり、Docs が表示される
-- [ ] Storybook のサイドバーが「トークン / 基本部品 / 組み合わせ」に分かれている
-- [ ] `play` のインタラクションテストが3つ以上あり（Pagination の「次へ」、FilterBar の絞り込み、ResponseForm の必須エラー）、Vitest から実行して通る
-- [ ] Vitest のテスト（一覧のクエリの読み書き、入力チェック、日付の整形）が通る
-- [ ] a11y アドオンで重大な違反がない
-- [ ] Figma にトークン・基本部品（Button・Badge・TextField）・一覧画面のフレームがあり、色と文字サイズがコードのトークンと一致している
-- [ ] Storybook に Figma のフレームが並んで表示されるストーリーが1つ以上ある
+- [x] 一覧で、ページネーション・絞り込み・並び替えが URL のクエリと連動し、リロードや戻るボタンで条件が残る（FR-L01〜L11）
+- [x] 詳細画面で対応を入力・保存でき、必須の抜けにエラーが出る。保存後、開く前の条件の一覧に戻る（FR-D01〜D09）
+- [x] 一覧と詳細が 1280・1024・768・375 の幅で Figma のフレームどおりに並び、崩れない。375 の絞り込みの画面でフォーカスが行き来する（FR-R01〜R07）
+- [x] 入力チェックが画面とサーバーの両方にあり、同じルールを使っている（4.4）。サーバーの入力チェックのエラーは `addResponse` の `fieldErrors` で返り、画面の欄ごとのエラーに出る
+- [x] GraphQL のスキーマが `server/graphql/schema.graphql` にあり、画面側のクエリの型が codegen で生成されている（手書きの型や `any` で受けていない）
+- [x] CI で、生成した型がスキーマとクエリに対して最新であることを確かめている
+- [x] （削れる）`docs/data-model.md` が `schema.graphql` の説明から生成されていて、ER 図・型ごとの項目の表・enum の値と表示名の対応表がある。CI で最新か確かめている
+- [x] 基本部品と組み合わせのコンポーネントすべてに Storybook のストーリーがあり、Docs が表示される
+- [x] Storybook のサイドバーが「トークン / 基本部品 / 組み合わせ」に分かれている
+- [x] `play` のインタラクションテストが3つ以上あり（Pagination の「次へ」、FilterBar の絞り込み、ResponseForm の必須エラー）、Vitest から実行して通る
+- [x] Vitest のテスト（一覧のクエリの読み書き、入力チェック、日付の整形）が通る
+- [x] a11y アドオンで重大な違反がない
+- [x] Figma にトークン・基本部品（Button・Badge・TextField）・一覧画面のフレームがあり、色と文字サイズがコードのトークンと一致している
+- [x] Storybook に Figma のフレームが並んで表示されるストーリーが1つ以上ある
 - [ ] （削れる）Figma MCP からコンポーネントを1つ作り、そのやり方と手直しした点が README にある
-- [ ] GitHub Actions で型チェック・lint・テストが走り、通る
-- [ ] `CLAUDE.md`、`docs/plans/`、README の「Claude Code の使い方」の節がある
-- [ ] README に、状態の持ち方（Pinia を入れない理由）、URL を状態の置き場にした理由と戻るボタンの動きが書いてある
-- [ ] 秘密情報を含むファイルがコミットされていない
-- [ ] データはすべてダミーで、実在の人・会社・連絡先を使っていない
+- [x] GitHub Actions で型チェック・lint・テストが走り、通る
+- [x] `CLAUDE.md`、`docs/plans/`、README の「Claude Code の使い方」の節がある
+- [x] README に、状態の持ち方（Pinia を入れない理由）、URL を状態の置き場にした理由と戻るボタンの動きが書いてある
+- [x] 秘密情報を含むファイルがコミットされていない
+- [x] データはすべてダミーで、実在の人・会社・連絡先を使っていない
+
+結果と根拠は末尾の「自己レビュー」にある。
 
 ## 背景
 
@@ -150,7 +152,7 @@ Phase 1 以降は、始めに `docs/plans/2026-12-03-phaseN-<題名>.md` を書�
 | 6 Storybook・Figma 並置 | 完了 | phase6-storybook | [phase6](2026-12-03-phase6-storybook.md) |
 | 7 Vitest | 完了 | phase7-vitest | [phase7](2026-12-03-phase7-vitest.md) |
 | 8 CI | 完了 | phase8-ci | [phase8](2026-12-04-phase8-ci.md) |
-| 9 README・自己レビュー | 未着手 | — | — |
+| 9 README・自己レビュー | 完了 | phase9-readme | [phase9](2026-12-04-phase9-readme.md) |
 | 機能の追加（新規登録・BaseCombobox） | 未着手 | — | — |
 | デプロイ（任意） | 未着手 | — | — |
 
@@ -187,12 +189,13 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 6 | → 対応済み（Phase 7）。原因は待ち方ではなく部品にあった（close のイベントが遅れて届き、その前に開く操作をすると開けない・開き直したものを閉じる）。BaseDialog を `open` 属性の変化（MutationObserver）で閉じたことを知る形に直し、`play` を20回続けて通した。BaseDialog の `play`（開いて閉じる）は、管理セッションのプレビュー（表に出ていないブラウザ）では「閉じたあともう一度開く」手順が Fail だった。手で開く → 閉じる（Esc・`dialog.close()`）→ もう一度開く、はどれも正しく動いた。Phase 6 の環境では Pass。表に出ていないページで待ち時間が延びたためと見ている。Vitest のブラウザで安定して通るか確かめ、落ちるなら待ち方を直す | 7 |
 | Phase 6 | → 対応済み（Phase 8）。CI で `pnpm build-storybook` も回す（約5秒） | 8 |
 | Phase 7 | → 対応済み（Phase 8）。CI の手順: `pnpm install --frozen-lockfile` → `pnpm exec playwright install --with-deps chromium` → `pnpm test`。ブラウザは `~/.cache/ms-playwright` に入るので `playwright` の版（1.65.2）をキーにキャッシュする。a11y の違反でも落ちる（`a11y.test: 'error'`）。Linux（GitHub Actions）でも 201 件が通った | 8 |
-| Phase 7 | README に、`pnpm test`・Playwright のブラウザの用意（`pnpm exec playwright install chromium`）、出ても害の無い警告（`react` を `optimizeDeps.include` で解けない）の理由を書く | 9 |
-| Phase 6 | README に、Storybook の起動、Design パネルを見るには Figma へのログインが要ること、開発中に新しいストーリーを足したら起動し直すことを書く | 9 |
+| Phase 7 | → 対応済み（Phase 9）。README に、`pnpm test`・Playwright のブラウザの用意（`pnpm exec playwright install chromium`）、出ても害の無い警告（`react` を `optimizeDeps.include` で解けない）の理由を書く | 9 |
+| Phase 6 | → 対応済み（Phase 9）。README に、Storybook の起動、Design パネルを見るには Figma へのログインが要ること、開発中に新しいストーリーを足したら起動し直すことを書く | 9 |
 | Phase 4 | → 対応済み（Phase 7）。`app/utils/inquiryListQuery.ts` の変換は Vue に依存しないのでそのままテストする。不正な値の例は Phase 4 のプランの自己レビューにある | 7 |
-| Phase 4 | 「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
-| Phase 8 | `docs/data-model.md` の生成を作ったら、`ci.yml` の codegen の確認と同じ形（生成 → `git status --porcelain -- docs/data-model.md`）のステップを Check のジョブに足す | 9 |
-| Phase 8 | README に、CI で走るもの（`ci.yml` の Check と Audit の2つのジョブ）、ローカルで同じことを確かめる順（`pnpm codegen` → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build-storybook`）、`pnpm-workspace.yaml` の `tar` の override の理由と外す目安を書く | 9 |
+| Phase 4 | → 対応済み（Phase 9）。「条件をクリア」は並び替えと表示件数を残す（`design.md` は「既定の一覧へ」）。この動きでよいか、どちらかに揃える | 9 |
+| Phase 8 | → 対応済み（Phase 9）。`docs/data-model.md` の生成を作ったら、`ci.yml` の codegen の確認と同じ形（生成 → `git status --porcelain -- docs/data-model.md`）のステップを Check のジョブに足す | 9 |
+| Phase 8 | → 対応済み（Phase 9）。README に、CI で走るもの（`ci.yml` の Check と Audit の2つのジョブ）、ローカルで同じことを確かめる順（`pnpm codegen` → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build-storybook`）、`pnpm-workspace.yaml` の `tar` の override の理由と外す目安を書く | 9 |
+| ユーザーの指示 | → 対応済み（Phase 9）。README に、実装プランの置き場所について一文を入れる。趣旨: 通常のプロジェクトでは実装プランを `docs/local/plans/` に置いて git には含めないが、このプロジェクトでは Claude Code の使い方の例として `docs/plans/` に残している | 9 |
 | Phase 8 | `nuxt build` を CI で回すか決める（Phase 8 では入れていない。override のあとも手元では通る）。デプロイのワークフローと一緒に決める | デプロイ |
 
 
@@ -229,8 +232,76 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 
 ## 自己レビュー
 
-（作業後に記入）
+Phase 9 の終わりに、管理セッションが完了条件を1つずつ確かめた（2026-12-06）。各 Phase の受け入れで確かめたことと、Phase 9 のプランの「全体プランの完了条件の結果」の表を根拠にした。
+
+- [x] 一覧で、ページネーション・絞り込み・並び替えが URL のクエリと連動し、リロードや戻るボタンで条件が残る（FR-L01〜L11）
+  - Phase 4 の受け入れで、本番ビルドを使って次を確かめた: 戻る、不正なクエリ、範囲外のページ。Phase 9 では「条件をクリア」のあとに戻ると、元の条件に戻ることを確かめた
+- [x] 詳細画面で対応を入力・保存でき、必須の抜けにエラーが出る。保存後、開く前の条件の一覧に戻る（FR-D01〜D09）
+  - Phase 5 の受け入れで確かめた
+- [x] 一覧と詳細が 1280・1024・768・375 の幅で Figma のフレームどおりに並び、崩れない。375 の絞り込みの画面でフォーカスが行き来する（FR-R01〜R07）
+  - 幅ごとの並びは Phase 4・5 と Figma の手直しで確かめた
+  - 375 の絞り込みは、Phase 7 の受け入れで本番ビルドを使い、本物の Esc で確かめた（開く、閉じる、もう一度開く、条件を反映する）
+- [x] 入力チェックが画面とサーバーの両方にあり、同じルールを使っている。サーバーのエラーは `fieldErrors` で返り、画面の欄ごとのエラーに出る
+  - `validateResponseInput` を、画面とサーバーの両方が import している
+- [x] GraphQL のスキーマが `server/graphql/schema.graphql` にあり、画面側のクエリの型が codegen で生成されている
+  - 手書きの型や `any` で受けていないことを、各 Phase の grep で確かめた
+- [x] CI で、生成した型がスキーマとクエリに対して最新であることを確かめている
+  - `ci.yml` の Check のジョブにある
+- [x] （削れる）`docs/data-model.md` が生成されていて、ER 図・項目の表・enum の表示名がある。CI で最新か確かめている
+  - 手元で `pnpm docs:schema` を走らせ、差分が無いことを確かめた
+  - GitHub 上でこのステップが走るのは、push のあと
+- [x] 全コンポーネントにストーリーがあり、Docs が表示される
+  - ストーリーは 77 本。`pnpm test:storybook` で全部が通る
+- [x] Storybook のサイドバーが「トークン / 基本部品 / 組み合わせ」に分かれている
+- [x] `play` が3つ以上あり、Vitest から実行して通る
+  - Pagination・MultiSelect・Dialog・FilterBar・ResponseForm・Table の6本
+- [x] Vitest のテスト（一覧のクエリの読み書き、入力チェック、日付の整形）が通る
+  - 管理セッションで走らせて、28 ファイル・208 件が通った
+- [x] a11y アドオンで重大な違反がない
+  - `a11y.test: 'error'` にしてあるので、違反があるとテストが落ちる。テストは全部通っている
+- [x] Figma にトークン・基本部品・一覧画面のフレームがあり、色と文字サイズがコードのトークンと一致している
+  - Phase 3・4 と、Figma の手直しで確かめた
+- [x] Storybook に Figma のフレームが並んで表示されるストーリーが1つ以上ある
+  - Phase 6 で確かめた
+- [ ] （削れる）Figma MCP からコンポーネントを1つ作り、そのやり方と手直しした点が README にある
+  - やり方は `docs/design.md` の「Figma MCP の使い方」にある
+  - 手直しした点は実装の記録なので、文書から外した（ユーザーの方針: 文書には今正しい仕様だけを書く）。記録は Phase 4 のプランにある
+  - 削れる条件として、満たさない扱いにする
+- [x] GitHub Actions で型チェック・lint・テストが走り、通る
+  - Phase 8 の実行が success
+  - Phase 9 の変更を入れた実行は、push のあとに確かめる
+- [x] `CLAUDE.md`、`docs/plans/`、README の「Claude Code の使い方」の節がある
+  - README の「開発するとき」に、プランの置き場所の一文がある
+  - プランの書き方とセッションの分け方は `docs/plans/README.md` にある
+- [x] README に、状態の持ち方（Pinia を入れない理由）、URL を状態の置き場にした理由と戻るボタンの動きが書いてある
+  - 置き場所は README ではなく、次のところに読み替えた（ユーザーの方針: README は開発環境の立ち上げだけにする）
+    - 状態の置き場所の表と Pinia を入れない理由: `CLAUDE.md`
+    - URL に置く理由と履歴の積み方: `useInquiryListQuery.ts` のコメント
+    - 戻ったときの動き: 要件定義の FR-L06〜L09・FR-D05・D06・D09
+- [x] 秘密情報を含むファイルがコミットされていない
+  - Phase 8 で、push の前に全履歴を確かめた。Phase 9 でも、ファイル名で確かめた
+- [x] データはすべてダミーで、実在の人・会社・連絡先を使っていない
+  - メールは example のドメイン、電話は `000-0000-` で始まる
+
+計画との違い:
+- 新規登録の画面は、Phase 9 までの範囲から外した。機能の追加として後に回す
+- 文書の方針を Phase 9 で決め直した。文書には今正しい仕様だけを書き、Figma・Storybook・コード・設定ファイルで分かることは書かない
+  - これに合わせて、「README に書く」としていた項目を、`.claude/rules/`・コードのコメント・`docs/plans/README.md` に読み替えた
 
 ## NEXT_ACTION
 
-（作業後に記入）
+- push して、CI（`docs/data-model.md` の確認を含む）が通ることを確かめる。GitHub の画面で、README と `docs/data-model.md` の ER 図が表示されることも見る
+- 機能の追加（新規登録の画面、BaseCombobox）。それぞれプランを書き、別のセッションで行う
+  - スキーマを変えたら説明を書き、`pnpm codegen` と `pnpm docs:schema` を走らせる（`.claude/rules/graphql-schema.md`）
+  - 新規登録ができたら、`Channel` の `PHONE` の説明を見直す
+- デプロイ（任意）。アプリは Cloudflare、Storybook は GitHub Pages
+  - Storybook を特定の人にだけ見せたいなら、Cloudflare Access で守れる Cloudflare に置くことも考える。GitHub Pages で見る人を限定できるのは、Enterprise Cloud の Organization だけ
+  - デプロイしたら、README にアプリと Storybook の URL を足す。メモリのデータがインスタンスごとに消えることも書く
+  - `nuxt build` を CI で回すかも、ここで一緒に決める
+- 決めていないこと
+  - ブランチ戦略とブランチの保護（必須のチェックに Check と Audit を選べる）
+  - `tar` の override を外す時期（`pnpm-workspace.yaml` のコメント）
+  - ライセンス（リポジトリを公開するとき）
+- 確かめていないこと
+  - pull request での CI の実行
+  - Storybook の UI から addon-vitest のテストを走らせること
