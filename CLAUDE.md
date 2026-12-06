@@ -1,7 +1,7 @@
 # inquiry-desk
 
 スタッフが問い合わせを受けて対応する、業務用の問い合わせ管理画面のサンプル。
-Nuxt4 のアプリに、Storybook によるデザインシステムの運用、Figma との突き合わせ、自動テスト、CI を一通り載せる。
+Nuxt4 のアプリに、Storybook によるデザインシステムの運用、Figma との突き合わせ、自動テスト、CI、デプロイを一通り載せる。
 
 ## 概要
 
@@ -27,14 +27,17 @@ Nuxt4 のアプリに、Storybook によるデザインシステムの運用、F
 - GraphQL: graphql-yoga（サーバー）、GraphQL Code Generator の client preset（型の生成）。クライアントのライブラリは入れない
 - Storybook 11（`@storybook/vue3-vite`）: CSF3、Controls、自動 Docs、`play` 関数、a11y アドオン、designs アドオン（Figma）
 - Vitest。ロジックのテストは Node の環境で動かし（`~`・`#shared` の別名だけを足す）、Storybook のストーリーと `play`・a11y のチェックは `@storybook/addon-vitest` で Vitest のブラウザモード（Playwright の Chromium）から実行する。Nuxt の環境が要るテスト（`useRoute` を使う composable やページ）を書くときに `@nuxt/test-utils` を足す
-- GitHub Actions: push のたびに型チェック・lint・テスト
-- 入れないもの: Pinia、Apollo や urql などの GraphQL クライアント、E2E（Playwright）、バックエンドやインフラ
+- GitHub Actions: push と pull request のたびに型チェック・lint・テスト・ビルド（`ci.yml`）。`staging`・`main` への push では、CI が通ったらデプロイする（`deploy.yml`）
+- デプロイ先: アプリは Cloudflare Workers（Nitro の `cloudflare_module` プリセット、設定は `wrangler.jsonc`）。`main` が本番、`staging` は Workers のバージョンを別名 `staging` で出し、Cloudflare Access で見る人を限る。Storybook は `main` から GitHub Pages
+- 入れないもの: Pinia、Apollo や urql などの GraphQL クライアント、E2E（Playwright）、データベースなどの永続化（データはサーバーのメモリに置くモックのまま）
 
 ## 決めたこと
 
 - **Storybook は Nuxt 連携モジュールを使わず `@storybook/vue3-vite` で動かす**: 2026-12 時点で `@storybook-vue/nuxt` は Storybook 10 までしか対応せず、designs アドオンの最新版は Storybook 11 を要求するため。その代わり、コンポーネントは Nuxt の自動インポート（`useRoute`、`useAsyncData`、`NuxtLink` など）に頼らず、props と emit だけで完結させる
 - **Pinia は入れない**: サーバーのデータを二重に持たないため、また一覧の条件を URL と食い違わせないため
 - **API は GraphQL、クライアントのキャッシュは持たない**: スキーマを先に決め、型を生成して画面とサーバーの食い違いを型チェックで見つけるため。Apollo や urql の正規化キャッシュはサーバーのデータを二重に持つことになるので入れず、`$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData` で取る
+- **ブランチは「作業ブランチ → `staging` → `main`」の一方向にし、どちらへのマージも PR で行う**: 本番に出す前に、ステージングで同じものを確かめるため。`main` への PR の元が `staging` かは、ルールセットに無いので CI の「Branch flow」で確かめる。作業ブランチは `staging` から `feature/<実装内容>` で切る。緊急対応のときだけ、`main` から `hotfix/<対応内容>` を切り、`main` と `staging` の両方へ PR でマージする
+- **デプロイは GitHub Actions から行い、Cloudflare の Git 連携は使わない**: CI が通ったものだけを出すため。API トークンは GitHub の Environments（`staging`・`production`）に置き、使えるブランチを限る。`pull_request_target` は使わない
 - **プランは `docs/plans/` に置き、コミットする**: 作業の経緯を見せる材料にするため。個人設定の「`docs/local/plans/` に置く」はこのプロジェクトでは適用しない
 - **`docs/local/` は git に入れない置き場にする**: 下書き・作業メモ・調べたことの控えなど、そのままでは見せないものを置く。残す価値があるものは、整理してから `docs/` の適切な場所（`docs/plans/`、`docs/design.md` など）へ移してコミットする。理由: 整理前のものを履歴に混ぜず、コミットした文書だけを正として読めるようにするため
 

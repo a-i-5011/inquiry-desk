@@ -1,19 +1,24 @@
 name: CI
 
 on:
+  # main and staging run this workflow from deploy.yml (workflow_call), so that they deploy only what passed.
   push:
+    branches-ignore: [main, staging]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
+# Not ${{ github.workflow }}: when called from deploy.yml it is the caller's name, and the group would clash with deploy.yml's.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    name: Check (codegen, typecheck, lint, test, storybook)
+    # Rulesets require this check by name. Keep it short and stable.
+    name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -58,6 +63,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Cloudflare Workers output (nitro.preset in nuxt.config.ts). deploy.yml builds again before deploying.
+      - name: Build
+        run: pnpm build
+
       - name: Get Playwright version
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -89,7 +98,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
 
   audit:
-    name: Audit production dependencies
+    name: Audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -108,3 +117,29 @@ jobs:
       # Fix it by upgrading the dependency, or by raising it in "overrides" in pnpm-workspace.yaml.
       - name: Audit (high and above)
         run: pnpm audit --prod --audit-level=high
+
+  # Rulesets have no rule for the source branch of a pull request.
+  # The main ruleset requires this check, so that main receives changes only from staging,
+  # or from a hotfix/* branch in an emergency.
+  branch-flow:
+    name: Branch flow
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the pull request comes from staging or hotfix/* in this repository
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Pull requests to main must come from a branch of $GITHUB_REPOSITORY (got $HEAD_REPO:$HEAD_REF)."
+            exit 1
+          fi
+          case "$HEAD_REF" in
+            staging | hotfix/*) ;;
+            *)
+              echo "::error::Pull requests to main must come from staging, or from hotfix/* in an emergency (got $HEAD_REF)."
+              exit 1
+              ;;
+          esac
