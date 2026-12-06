@@ -13,6 +13,14 @@ export default defineNuxtConfig({
     '/': { redirect: '/inquiries' },
   },
   compatibilityDate: '2026-12-03',
+  // Cloudflare Workers に出す。deployConfig で、ビルド時に .output/server/wrangler.json を作り、
+  // wrangler.jsonc の値（Worker の名前など）と合わせる。pnpm dev には影響しない
+  nitro: {
+    preset: 'cloudflare_module',
+    cloudflare: {
+      deployConfig: true,
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

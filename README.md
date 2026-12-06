@@ -5,6 +5,16 @@ Nuxt のアプリに、GraphQL のモック API、Storybook、Vitest、GitHub Ac
 
 データはすべてダミー。人・会社・連絡先は架空のもの。
 
+## 公開先
+
+| 何 | URL | 出すブランチ |
+|---|---|---|
+| アプリ（本番） | https://inquiry-desk.SUBDOMAIN.workers.dev | `main` |
+| アプリ（ステージング。見られる人を限っている） | https://staging-inquiry-desk.SUBDOMAIN.workers.dev | `staging` |
+| Storybook | https://a-i-5011.github.io/inquiry-desk/ | `main` |
+
+公開先のアプリのデータも、サーバーのメモリに置いている。Cloudflare Workers はリクエストを受けた場所ごとに別々のインスタンスで動き、インスタンスはいつでも作り直される。そのため、保存した対応はいつか消えて初めの約100件に戻り、保存した直後でも別のインスタンスに当たると見えないことがある。本番とステージングのデータも別々。
+
 ## 必要なもの
 
 - Node.js 24
@@ -26,6 +36,16 @@ http://localhost:3000 を開くと、問い合わせの一覧（`/inquiries`）�
 
 データはサーバーのメモリに置いている。毎回同じ約100件から始まり、サーバーを起動し直すと、保存した対応は消えて初めの状態に戻る。
 
+公開先と同じ Cloudflare Workers の実行環境で動かすときは、ビルドしてから `wrangler dev` を使う。http://localhost:8787 で開く。
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm exec wrangler dev
+```
+
 ## コマンド
 
 コマンドは `package.json` の `scripts` にある。生成物（`app/graphql/generated/`、`server/graphql/generated/`、`docs/data-model.md`）は手で編集せず、`pnpm codegen` と `pnpm docs:schema` で作り直してコミットする。
@@ -41,6 +61,21 @@ pnpm exec playwright install chromium
 ## push の前に
 
 GitHub Actions が push と pull request のたびに確かめることを、手元でも同じ順に走らせる。順番は `.github/workflows/ci.yml` の Check のジョブにある。生成し直したあと `git status` で生成物に差分が出ていたら、それもコミットする。
+
+## ブランチとデプロイ
+
+ブランチは「作業ブランチ → `staging` → `main`」の一方向にし、どちらへのマージも pull request で行う。`main` への pull request は `staging` からだけ受け付ける（緊急対応は下の `hotfix/*`）。
+
+作業ブランチは `staging` から `feature/<実装内容>`（英小文字とハイフン。例: `feature/inquiry-new`）で切る。
+
+緊急対応のときだけ、`main` から `hotfix/<対応内容>` を切り、`main` と `staging` の両方へ pull request でマージする。`main` への pull request は、`staging` のほかに `hotfix/*` からも受け付ける。
+
+`staging` か `main` に push されると、`.github/workflows/deploy.yml` が CI を走らせ、通ったらデプロイする。
+
+- `staging`: アプリを Workers のバージョンとしてアップロードし、別名 `staging` の URL で出す。本番には影響しない
+- `main`: アプリを本番に出し、Storybook を GitHub Pages に出す
+
+保存した対応をすぐ初めの状態に戻したいときは、GitHub の Actions の画面で、そのブランチの Deploy を走らせ直す。
 
 ## ディレクトリ構成
 
@@ -68,7 +103,10 @@ inquiry-desk/
 ├── test/unit/                    # ロジックのテスト
 ├── docs/                         # 文書
 ├── .storybook/                   # Storybook の設定
-├── .github/workflows/ci.yml      # CI
+├── .github/workflows/
+│   ├── ci.yml                    # CI
+│   └── deploy.yml                # デプロイ（staging・main）
+├── wrangler.jsonc                # Cloudflare Workers の設定
 └── CLAUDE.md                     # プロジェクトの決まりごと
 ```
 

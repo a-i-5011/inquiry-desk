@@ -3,6 +3,9 @@
 .data
 .nuxt
 .nitro
+
+# Cloudflare (wrangler)
+.wrangler
 .cache
 dist
 
