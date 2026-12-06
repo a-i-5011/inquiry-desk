@@ -37,7 +37,7 @@ Nuxt4 のアプリに、Storybook によるデザインシステムの運用、F
 - **Pinia は入れない**: サーバーのデータを二重に持たないため、また一覧の条件を URL と食い違わせないため
 - **API は GraphQL、クライアントのキャッシュは持たない**: スキーマを先に決め、型を生成して画面とサーバーの食い違いを型チェックで見つけるため。Apollo や urql の正規化キャッシュはサーバーのデータを二重に持つことになるので入れず、`$fetch` で送る薄い関数（`gqlFetch`）と `useAsyncData` で取る
 - **ブランチは「作業ブランチ → `staging` → `main`」の一方向にし、どちらへのマージも PR で行う**: 本番に出す前に、ステージングで同じものを確かめるため。`main` への PR の元が `staging` かは、ルールセットに無いので CI の「Branch flow」で確かめる。作業ブランチは `staging` から `feature/<実装内容>` で切る。緊急対応のときだけ、`main` から `hotfix/<対応内容>` を切り、`main` と `staging` の両方へ PR でマージする
-- **デプロイは GitHub Actions から行い、Cloudflare の Git 連携は使わない**: CI が通ったものだけを出すため。API トークンは GitHub の Environments（`staging`・`production`）に置き、使えるブランチを限る。`pull_request_target` は使わない
+- **デプロイは GitHub Actions から行い、Cloudflare の Git 連携は使わない**: CI が通ったものだけを出すため。API トークンは GitHub の Environments（`staging`・`production`）に置き、使えるブランチを限る。`pull_request_target` は使わない。コードの外にある設定と手順は `docs/deploy.md`
 - **プランは `docs/plans/` に置き、コミットする**: 作業の経緯を見せる材料にするため。個人設定の「`docs/local/plans/` に置く」はこのプロジェクトでは適用しない
 - **`docs/local/` は git に入れない置き場にする**: 下書き・作業メモ・調べたことの控えなど、そのままでは見せないものを置く。残す価値があるものは、整理してから `docs/` の適切な場所（`docs/plans/`、`docs/design.md` など）へ移してコミットする。理由: 整理前のものを履歴に混ぜず、コミットした文書だけを正として読めるようにするため
 
@@ -102,4 +102,5 @@ Nuxt4 のアプリに、Storybook によるデザインシステムの運用、F
 - 特定の企業の名前・ロゴ・配色は使わない。一般的な問い合わせ管理として作る
 - `.env`、`.claude/settings.local.json`、Figma のアクセストークンはコミットしない
 - バージョンごとのやり方（Storybook のテストの仕組み、Figma MCP など）は、入れたバージョンの公式ドキュメントで確かめる
+- README の「ロードマップ」にある項目を実装したら、同じ PR でロードマップから消す。新しく予定に入れたものは足す
 - 作業はプランから始める。`docs/plans/YYYY-MM-DD-<題名>.md` に、概要・完了条件（チェックリスト）・手順・検証を書き、終わったら自己レビューと NEXT_ACTION を追記する

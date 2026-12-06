@@ -24,6 +24,8 @@
 
 ## 3. トークンの対応
 
+色のトークンはライトモードの値だけを持つ。ダークモードには対応していない（`prefers-color-scheme` を見ない）。
+
 Figma の Variables は、コレクション `tokens`（モード `Value`）の1つにまとめる。名前は `@theme` の名前から作り、値は同じにする。
 
 | `@theme` | Figma | 種類 | Figma で結び付ける先 |
