@@ -9,8 +9,8 @@ Nuxt のアプリに、GraphQL のモック API、Storybook、Vitest、GitHub Ac
 
 | 何 | URL | 出すブランチ |
 |---|---|---|
-| アプリ（本番） | https://inquiry-desk.SUBDOMAIN.workers.dev | `main` |
-| アプリ（ステージング。見られる人を限っている） | https://staging-inquiry-desk.SUBDOMAIN.workers.dev | `staging` |
+| アプリ（本番） | https://inquiry-desk.a-iwanaga-1105.workers.dev | `main` |
+| アプリ（ステージング。見られる人を限っている） | https://staging-inquiry-desk.a-iwanaga-1105.workers.dev | `staging` |
 | Storybook | https://a-i-5011.github.io/inquiry-desk/ | `main` |
 
 公開先のアプリのデータも、サーバーのメモリに置いている。Cloudflare Workers はリクエストを受けた場所ごとに別々のインスタンスで動き、インスタンスはいつでも作り直される。そのため、保存した対応はいつか消えて初めの約100件に戻り、保存した直後でも別のインスタンスに当たると見えないことがある。本番とステージングのデータも別々。
