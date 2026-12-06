@@ -1,0 +1,13 @@
+// Cloudflare Workers の設定。main・assets・compatibility_date・compatibility_flags は
+// nuxt build（Nitro の cloudflare_module プリセット）が .output/server/wrangler.json に足すので、ここには書かない
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "inquiry-desk",
+  // main は本番（<name>.<サブドメイン>.workers.dev）
+  "workers_dev": true,
+  // staging は `wrangler versions upload --preview-alias staging` で staging-<name>.<サブドメイン>.workers.dev に出す
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  }
+}
