@@ -1,6 +1,6 @@
 /**
  * Storybook の designs アドオンに渡す Figma のフレーム。
- * URL とノード ID は docs/design.md の「フレームの URL」の表と同じ。フレームを足したら両方を直す。
+ * フレームの URL とノード ID はここを正とする（docs/design.md の「2. Figma ファイル」）。Figma にフレームを足したらここにも足す。
  * 埋め込みは Figma の画面をそのまま出すので、見る人のブラウザが Figma にログインしていてファイルを見られる必要がある。
  * アクセストークンは使わない（type: 'figma' の埋め込み）。
  */

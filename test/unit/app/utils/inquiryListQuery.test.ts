@@ -43,7 +43,7 @@ describe('parseInquiryListQuery（URL → 条件）', () => {
     })
   })
 
-  it('不正な値は既定値に直す（Phase 4 で確かめた URL の例）', () => {
+  it('不正な値は既定値に直す', () => {
     expect(parseInquiryListQuery({
       page: '-1',
       status: 'foo',

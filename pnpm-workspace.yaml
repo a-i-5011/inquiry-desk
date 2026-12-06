@@ -9,5 +9,6 @@ minimumReleaseAgeExclude:
   - storybook@11.0.1
 overrides:
   # @mapbox/node-pre-gyp (nuxt > nitropack > @vercel/nft) pins tar@^7, which has high-severity advisories fixed only in tar@8.0.2+.
-  # Remove this override once node-pre-gyp or nuxt depends on a fixed tar.
+  # Remove this override once node-pre-gyp or nuxt depends on a fixed tar, then check that
+  # `pnpm audit --prod --audit-level=high` and `pnpm build` still pass.
   tar: ^8.0.2

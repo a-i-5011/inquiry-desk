@@ -11,7 +11,7 @@ const meta = {
     design: figmaDesign('badgeMapping'),
     docs: {
       description: {
-        component: '対応状況の Badge。未対応 = info、対応中 = primary、回答待ち = warning、完了 = success（docs/design.md の「Badge の対応」）。色と文字の両方で示す。',
+        component: '対応状況の Badge。未対応 = info、対応中 = primary、回答待ち = warning、完了 = success。色と文字の両方で示す。',
       },
     },
   },

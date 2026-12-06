@@ -1,6 +1,11 @@
 /**
  * Storybook の設定。Nuxt 連携モジュールは使わず、@storybook/vue3-vite で動かす（CLAUDE.md の「決めたこと」）。
  * Nuxt は vite.config を持たないので、Nuxt が足している Vite の設定のうち、部品が使うものだけをここで足す。
+ *
+ * - 起動中に新しい *.stories.ts を足したら、Storybook を起動し直す。Tailwind が新しいファイルを読まず、そのファイルにだけあるクラスが CSS に出ない（build-storybook では起きない）
+ * - 起動とテストで出る「Failed to resolve dependency: react, present in client 'optimizeDeps.include'」は害が無い。
+ *   addon-docs が Docs を React で描くために react を先にまとめるよう頼むが、pnpm は依存の依存を直下に置かないので Vite が見つけられない。
+ *   addon-docs は自分の置き場所から React を探すので表示に影響は無く、テストでは Docs を描かない。消すには react・react-dom を開発用の依存に足すことになるので、そのままにする
  */
 import { fileURLToPath } from 'node:url'
 import { defineMain } from '@storybook/vue3-vite/node'

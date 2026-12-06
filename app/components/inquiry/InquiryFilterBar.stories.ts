@@ -81,7 +81,7 @@ export const Mobile: Story = {
  */
 export const Filter: Story = {
   name: '絞り込む',
-  // 種別の欄は 768px 以上で出る。プレビューの枠が狭いと欄が出ず Fail になる（Phase 7 で Vitest の幅を決める）
+  // 種別の欄は 768px 以上で出る。Vitest（addon-vitest）はこの viewport の幅で描く。Storybook の画面ではプレビューの枠が狭いと欄が出ず Fail になる
   globals: { viewport: { value: 'pc1280' } },
   play: async ({ args, canvas, userEvent, step }) => {
     await step('種別を選ぶと update が返る', async () => {

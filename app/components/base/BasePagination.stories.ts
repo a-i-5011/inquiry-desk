@@ -62,7 +62,7 @@ export const ClickNext: Story = {
   name: '「次へ」を押す',
   args: { page: 9 },
   // 番号のボタンは 768px 以上で出る。番号で今のページを確かめるため、PC の幅で描く。
-  // viewport はプレビューの枠より広くはならないので、枠が狭いと番号が出ず Fail になる（Phase 7 で Vitest の幅を決める）
+  // Vitest（addon-vitest）はこの viewport の幅で描く。Storybook の画面ではプレビューの枠より広くならないので、枠が狭いと番号が出ず Fail になる
   globals: { viewport: { value: 'pc1280' } },
   play: async ({ args, canvas, userEvent, step }) => {
     await step('9 ページ目で「次へ」を押すと 10 が返る', async () => {

@@ -58,7 +58,7 @@ export const OpenDetail: Story = {
 
 /*
  * 一覧の状態。表の代わりに出すものは、ページ（app/pages/inquiries/index.vue）が基本部品を組み合わせて出している。
- * Figma にフレームが無いので、ここで見せる（docs/design.md の「一覧の状態」）。
+ * Figma にフレームが無いので、ここで見せる（docs/design.md の「Figma に無い画面の状態」）。
  */
 
 export const Empty: Story = {

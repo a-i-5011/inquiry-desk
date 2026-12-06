@@ -68,7 +68,7 @@ export const OpenAndClose: Story = {
     // Esc はブラウザが dialog を閉じる（部品は open 属性の変化で閉じたことを知る）。
     // 本物でないキーイベントではネイティブの dialog が閉じない環境があるので、
     // ブラウザと同じく dialog.close() で閉じて、そのあとの部品の動きを確かめる。
-    // 本物の Esc キーでの確認は手で行う（Phase 6 のプランの自己レビュー）
+    // 本物の Esc キーでの確認は、ブラウザで手で行う
     await step('ブラウザが閉じたとき（Esc と同じ）も、開いたボタンにフォーカスが戻る', async () => {
       await userEvent.click(opener)
       const dialog = await canvas.findByRole('dialog', { name: '絞り込み' })

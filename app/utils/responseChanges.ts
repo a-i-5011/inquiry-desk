@@ -1,7 +1,7 @@
 /**
  * 対応履歴の「変更した項目」を表示用の文に変える。
  * サーバーは生の値（enum の値、スタッフ ID、`YYYY-MM-DD`）を返すので、ラベルとスタッフ名に置き換える。
- * Vue に依存しない純粋な関数（Phase 7 でそのままテストする）。
+ * Vue に依存しない純粋な関数なので、そのままテストできる。
  */
 import { formatDate } from '#shared/utils/date'
 import { INQUIRY_STATUS_LABELS, PRIORITY_LABELS, isInquiryStatus, isPriority } from '#shared/utils/options'

@@ -1,6 +1,6 @@
 /**
  * すべてのストーリーに効く設定。
- * Phase 7 で @storybook/addon-vitest を足すときも、この設定がそのまま Vitest の実行に使われる。
+ * @storybook/addon-vitest でストーリーをテストするときも、この設定がそのまま使われる。
  */
 import type { Preview } from '@storybook/vue3-vite'
 import '../app/assets/css/main.css'
