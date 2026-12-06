@@ -80,8 +80,13 @@ jobs:
       - name: Test (unit and Storybook)
         run: pnpm test
 
+      # Storybook's docgen worker reads component types with TypeScript and runs out of memory
+      # under the runner's default Node heap (about 2.2 GB). It grows as tsconfig.json gets more
+      # project references. It peaks at about 2.9 GB locally, so allow 4 GB.
       - name: Build Storybook
         run: pnpm build-storybook
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
   audit:
     name: Audit production dependencies

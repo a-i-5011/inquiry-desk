@@ -196,6 +196,7 @@ Storybook のストーリー、Vitest のロジックのテスト、CI は削ら
 | Phase 8 | → 対応済み（Phase 9）。`docs/data-model.md` の生成を作ったら、`ci.yml` の codegen の確認と同じ形（生成 → `git status --porcelain -- docs/data-model.md`）のステップを Check のジョブに足す | 9 |
 | Phase 8 | → 対応済み（Phase 9）。README に、CI で走るもの（`ci.yml` の Check と Audit の2つのジョブ）、ローカルで同じことを確かめる順（`pnpm codegen` → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build-storybook`）、`pnpm-workspace.yaml` の `tar` の override の理由と外す目安を書く | 9 |
 | ユーザーの指示 | → 対応済み（Phase 9）。README に、実装プランの置き場所について一文を入れる。趣旨: 通常のプロジェクトでは実装プランを `docs/local/plans/` に置いて git には含めないが、このプロジェクトでは Claude Code の使い方の例として `docs/plans/` に残している | 9 |
+| Phase 9 のあと | Storybook のビルドは、GitHub Actions の既定の Node のメモリ（約 2.2GB）では docgen のワーカーが足りずに落ちる。`ci.yml` の Build Storybook のステップで `NODE_OPTIONS: --max-old-space-size=4096` にしている。Storybook をデプロイするワークフローでも同じ指定が要る | デプロイ |
 | Phase 8 | `nuxt build` を CI で回すか決める（Phase 8 では入れていない。override のあとも手元では通る）。デプロイのワークフローと一緒に決める | デプロイ |
 
 
